@@ -1,0 +1,227 @@
+{
+  "stage": "8.3",
+  "verdict": "PASS",
+  "completed_steps": 1000,
+  "completed_time_s": 0.001,
+  "target_time_s": 0.001,
+  "gates": {
+    "all_1000_steps_completed": true,
+    "ledger_has_one_row_per_accepted_step": true,
+    "all_step_energy_residuals_below_0p1_percent": true,
+    "all_cumulative_energy_residuals_below_0p1_percent": true,
+    "maximum_FVM_direct_integral_vs_ledger_relative_difference_below_0p1_percent": true,
+    "maximum_FVM_integrated_terms_vs_ledger_relative_difference_below_0p1_percent": true,
+    "maximum_direct_FVM_vs_integrated_terms_identity_error_below_1e-12": true,
+    "checkpoint_resume_continuity_verified_at_500": true,
+    "Tmax_temperature_rise_diff_vs_stage8_1_below_3_percent": true,
+    "temperature_gradient_P99_diff_vs_stage8_1_below_3_percent": true,
+    "temperature_and_gradient_finite": true,
+    "temperature_above_solver_lower_bound_100_K": true,
+    "liquid_fraction_in_physical_range": true
+  },
+  "energy": {
+    "macro_steps": 1000,
+    "maximum_step_normalized_energy_residual": 3.1502731150136386e-06,
+    "maximum_cumulative_normalized_energy_residual": 3.1502731150136386e-06,
+    "maximum_R_FVM_vs_ledger_relative_difference": 6.525892494292743e-06,
+    "maximum_R_FVM_integrated_terms_vs_ledger_relative_difference": 6.525892494334902e-06,
+    "maximum_R_FVM_vs_integrated_terms_relative_difference": 4.926706776895651e-16,
+    "Newton_iterations_total": 2317,
+    "PCG_iterations_total": 110787,
+    "maximum_PCG_actual_relative_residual": 0.004998489201481822,
+    "maximum_reported_nonlinear_relative_residual": 9.738065107375356e-09,
+    "maximum_step_wall_seconds": 7.61818123500052,
+    "measured_peak_RSS_MiB": 478.15625,
+    "Stage8_summary_elapsed_wall_seconds": 3882.686248356993,
+    "Stage8_summary_peak_RSS_MiB": 478.15625
+  },
+  "final_metrics": {
+    "Tmax_K": 307.0904031758679,
+    "T99_K": 307.0839519566497,
+    "T99_9_K": 307.0891613978627,
+    "Ag_max_liquid_fraction": 0.0,
+    "Ag_weighted_bulk_liquid_fraction": 0.0,
+    "Ag_liquid_volume_m3": 0.0,
+    "interface_face_count": 214675,
+    "mean_interface_heat_flux_W_m2": 179807.46218301487,
+    "max_interface_heat_flux_W_m2": 8465972.711147923,
+    "definition": "ideal-contact harmonic-k flux across neighboring cell labels split at Ag fraction 0.5",
+    "center_half_edge_cube_mean_temperature_K": 306.8867317213728,
+    "Ag_volume_weighted_mean_temperature_K": 306.92245440846165,
+    "Ti3SiC2_volume_weighted_mean_temperature_K": 306.9233272417769,
+    "temperature_gradient_mean_K_m": 2608.483745724799,
+    "temperature_gradient_p99_K_m": 14594.741493888117,
+    "temperature_gradient_max_K_m": 54808.67235416132
+  },
+  "temperature_checks": {
+    "finite": true,
+    "minimum_K": 306.8055252187453,
+    "maximum_K": 307.0904031758679,
+    "liquid_fraction_finite_and_bounded": true,
+    "Ag_max_liquid_fraction": 0.0,
+    "Ag_weighted_bulk_liquid_fraction": 0.0,
+    "temperature_gradient_P99_K_m": 14594.741493888117
+  },
+  "comparison_with_stage8_1_2p5us": {
+    "common_scalar_history_rows": 201,
+    "common_time_step_s": 5e-06,
+    "Tmax_rise_difference_percent": 5.529804887359327e-06,
+    "temperature_gradient_P99_difference_percent": 0.0013412449170368413,
+    "full_temperature_field_comparison_at_final_1ms": {
+      "available": true,
+      "time_s": 0.001,
+      "grid_shape": [
+        100,
+        100,
+        100
+      ],
+      "max_abs_temperature_difference_K": 6.959538620776584e-05,
+      "rms_temperature_difference_K": 2.9614497785573633e-05,
+      "p99_abs_temperature_difference_K": 6.40908125507167e-05,
+      "new_Tmax_K": 307.0904031758679,
+      "stage8_1_Tmax_K": 307.09040278378245
+    },
+    "limitation": "Stage 8.1 archive contains full field only at 1 ms; at intermediate shared times only scalar history is compared."
+  },
+  "checkpoint_resume": [
+    {
+      "step": 500,
+      "time_s": 0.0005,
+      "validated": true,
+      "temperature_history_rows": 501,
+      "checks": {
+        "time_s": {
+          "ledger": 0.0005,
+          "checkpoint": 0.0005,
+          "absolute_difference": 0.0,
+          "tolerance": 1e-15
+        },
+        "source_energy_J": {
+          "ledger": 0.0,
+          "checkpoint": 0.0,
+          "absolute_difference": 0.0,
+          "tolerance": 1e-24
+        },
+        "boundary_energy_out_J": {
+          "ledger": -8.752204403481832e-05,
+          "checkpoint": -8.752204403481832e-05,
+          "absolute_difference": 0.0,
+          "tolerance": 1.7504408806963664e-16
+        },
+        "maximum_normalized_energy_balance_residual": {
+          "ledger": 3.1502731150136386e-06,
+          "checkpoint": 3.1502731150136386e-06,
+          "absolute_difference": 0.0,
+          "tolerance": 6.3005462300272774e-18
+        },
+        "stored_enthalpy_J": {
+          "ledger": 8.752204402880693e-05,
+          "checkpoint_recomputed": 8.752204402880693e-05,
+          "absolute_difference": 0.0,
+          "tolerance": 4.3761022014403465e-16
+        },
+        "cumulative_energy_residual_J": {
+          "ledger": -6.0113860504001915e-15,
+          "checkpoint_recomputed": -6.0113860504001915e-15,
+          "absolute_difference": 0.0,
+          "tolerance": 1e-20
+        }
+      },
+      "ledger_rows": 500
+    }
+  ],
+  "configuration": {
+    "stage": "8.3",
+    "baseline_commit": "c67191295a48cdd75d28e571205ef98ffd15e81d",
+    "branch": "codex/stage8-3-full-1ms-validation",
+    "case": "micro_200um",
+    "grid": [
+      100,
+      100,
+      100
+    ],
+    "edge_m": 0.0002,
+    "time_step_s": 1e-06,
+    "total_time_s": 0.001,
+    "target_steps": 1000,
+    "newton_rtol": 1e-08,
+    "pcg_policy": "EW-safe",
+    "ew_safe_first_iteration_requested_rtol_floor": 1e-06,
+    "boundary": "matched six-face Dirichlet temperature history from ultrafine_10um",
+    "interface_resistance_m2_K_W": 0.0,
+    "shared_stage5_to_stage8_sources_modified": false
+  },
+  "stage8_summary": {
+    "scale": "micro_200um",
+    "physical_edge_m": 0.0002,
+    "grid_shape": [
+      100,
+      100,
+      100
+    ],
+    "spacing_m": 2e-06,
+    "completed_steps": 1000,
+    "requested_steps": 1000,
+    "run_target_steps": 1000,
+    "completed_full_history": true,
+    "physical_time_s": 0.001,
+    "elapsed_wall_seconds": 3882.686248356993,
+    "process_peak_rss_MiB": 478.15625,
+    "final_metrics": {
+      "Tmax_K": 307.0904031758679,
+      "T99_K": 307.0839519566497,
+      "T99_9_K": 307.0891613978627,
+      "Ag_max_liquid_fraction": 0.0,
+      "Ag_weighted_bulk_liquid_fraction": 0.0,
+      "Ag_liquid_volume_m3": 0.0,
+      "interface_face_count": 214675,
+      "mean_interface_heat_flux_W_m2": 179807.46218301487,
+      "max_interface_heat_flux_W_m2": 8465972.711147923,
+      "definition": "ideal-contact harmonic-k flux across neighboring cell labels split at Ag fraction 0.5",
+      "center_half_edge_cube_mean_temperature_K": 306.8867317213728,
+      "Ag_volume_weighted_mean_temperature_K": 306.92245440846165,
+      "Ti3SiC2_volume_weighted_mean_temperature_K": 306.9233272417769,
+      "temperature_gradient_mean_K_m": 2608.483745724799,
+      "temperature_gradient_p99_K_m": 14594.741493888117,
+      "temperature_gradient_max_K_m": 54808.67235416132
+    },
+    "energy_balance_residual_J": -4.1590564542684505e-14,
+    "normalized_energy_balance_residual": 3.0144277404156283e-10,
+    "final_normalized_energy_balance_residual": 3.0144277404156283e-10,
+    "maximum_intermediate_normalized_energy_balance_residual": 3.1502731150136386e-06,
+    "stored_enthalpy_J": 0.0001379716752620278,
+    "initial_stored_enthalpy_J": 0.0,
+    "boundary_energy_out_J": -0.00013797167530361836,
+    "source_energy_J": 0.0,
+    "largest_6_connected_liquid_Ag_cell_count": 0,
+    "largest_6_connected_liquid_Ag_volume_m3": 0.0,
+    "matched_boundary_source": "ultrafine_10um",
+    "native_boundary_diagnostic_available": true,
+    "native_scale_history_used_as_BC": false,
+    "BC_mode": "all six faces prescribed area-averaged matched temperature; q histories are diagnostic and not applied",
+    "interface_flux_definition": "ideal-contact harmonic conductivity flux across neighboring cells split at Ag fraction 0.5; not an independently calibrated interface law",
+    "configuration_sha256": "4c9534df377a43bbd0a651fd19699706d8cc603465a1a0982a3362ee0df8edb0",
+    "boundary_mode": "matched",
+    "boundary_history_source": "ultrafine_10um",
+    "interface_resistance_m2_K_W": 0.0,
+    "physical_time_step_s": 1e-06,
+    "macro_temperature_history_interpolation": "piecewise linear from saved 1 μs macro samples",
+    "geometry_remap_audit": {
+      "source_shape": [
+        150,
+        150,
+        150
+      ],
+      "target_shape": [
+        100,
+        100,
+        100
+      ],
+      "seed": 1105,
+      "Ag_volume_fraction_source": 0.7,
+      "Ag_volume_fraction_target": 0.699999999999999,
+      "remap": "separable finite-volume overlap-weighted conservative averaging"
+    }
+  },
+  "known_interpretation_limit": "This is solid-state/enthalpy-model numerical validation under the archived synthetic matched boundary. It is not a calibrated arc or welding prediction."
+}
