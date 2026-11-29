@@ -1,0 +1,61 @@
+{
+  "case": {
+    "stage": 7,
+    "case_label": "coarse",
+    "axisymmetric_domain_radius_m": 0.003,
+    "axisymmetric_domain_height_m": 0.006,
+    "Ag_volume_fraction": 0.7,
+    "Ti3SiC2_volume_fraction": 0.3,
+    "RVE_scale_for_macro_closure": "ultrafine_10um",
+    "interface_resistance_m2_K_W": 0.0,
+    "mesh": {
+      "radial_local_step_m": 2.9999999999999997e-05,
+      "axial_top_local_step_m": 1.2499999999999999e-05,
+      "source_patch_r_m": 0.0009,
+      "source_transition_r_m": 0.0015,
+      "source_patch_depth_m": 0.0005,
+      "source_transition_depth_m": 0.00105,
+      "far_field_step_m": 0.00015
+    },
+    "source": {
+      "type": "truncated_Gaussian_surface_heat_flux",
+      "power_W": 10.0,
+      "disk_radius_m": 0.0006,
+      "gaussian_radius_m": 0.00025,
+      "physical_arc_data_used": false
+    },
+    "time": {
+      "initial_temperature_K": 300.0,
+      "duration_s": 0.001,
+      "dt_s": 1e-06
+    },
+    "bottom_contact_resistance_m2_K_W": 1e-05,
+    "RVE_mapping_location_r_m": 0.0003,
+    "RVE_mapping_location_z_m": 0.0058,
+    "RVE_face_edges_m": {
+      "ultrafine_10um": 1e-05,
+      "micro_200um": 0.0002
+    },
+    "RVE_boundary_application": "six-face area-averaged Dirichlet T only; mapped q retained as diagnostic",
+    "scope": "arbitrary numerical validation dimensions and heat input; not real arc/contact prediction"
+  },
+  "mesh_cells": 3854,
+  "radial_cells": 47,
+  "axial_cells": 82,
+  "source_integrated_power_W": 10.0,
+  "elapsed_wall_seconds": 40.549415515000874,
+  "process_peak_rss_MiB": 55.609375,
+  "mean_nonlinear_iterations": 3.0,
+  "maximum_normalized_energy_residual": 5.695568121950532e-11,
+  "final_time_s": 0.0010000000000000152,
+  "final_metrics": {
+    "Tmax_K": 332.4294476059578,
+    "T99_K": 300.32917722097073,
+    "T99_9_K": 305.08053123078633,
+    "volume_mean_temperature_K": 300.02366657670484,
+    "fixed_hotspot_mean_temperature_K": 308.9116753789161,
+    "fixed_hotspot_volume_m3": 1.1309733552923287e-10
+  },
+  "checkpoint": "results/macro_local_refinement/coarse_checkpoint.npz",
+  "completed": true
+}
