@@ -1,0 +1,111 @@
+{
+  "status": "CHECK",
+  "configuration": {
+    "case_type": "numerical_validation_only_not_a_real_contact_or_arc_case",
+    "radius_m": 0.003,
+    "height_m": 0.006,
+    "nr": [
+      48,
+      96,
+      192
+    ],
+    "nz": [
+      96,
+      192,
+      384
+    ],
+    "Ag_volume_fraction": 0.7,
+    "Ti3SiC2_volume_fraction": 0.3,
+    "RVE_scale": "ultrafine_10um",
+    "interface_resistance_m2_K_W": 0.0,
+    "source_type": "truncated_axisymmetric_Gaussian_surface_flux",
+    "source_radius_m": 0.0006,
+    "gaussian_radius_m": 0.00025,
+    "absorbed_power_W": 10.0,
+    "pulse_duration_s": 0.001,
+    "dt_s": 1e-06,
+    "bottom_contact_resistance_m2_K_W": 1e-05,
+    "no_experimental_electrical_input_used": true,
+    "note": "3 mm radius and 6 mm height are arbitrary discretization test dimensions only"
+  },
+  "grid_manufactured_solution": [
+    {
+      "nr": 48,
+      "nz": 96,
+      "cells": 4608,
+      "linear_solution_max_error_K": 1.5859313862165436e-11
+    },
+    {
+      "nr": 96,
+      "nz": 192,
+      "cells": 18432,
+      "linear_solution_max_error_K": 1.1482370609883219e-11
+    },
+    {
+      "nr": 192,
+      "nz": 384,
+      "cells": 73728,
+      "linear_solution_max_error_K": 3.257127900724299e-11
+    }
+  ],
+  "macro_transient_cases": [
+    {
+      "nr": 48,
+      "nz": 96,
+      "wall_seconds": 28.650182664999193,
+      "integrated_source_power_W": 10.000000000000002,
+      "final_maximum_temperature_K": 340.54277181501635,
+      "final_minimum_temperature_K": 300.0,
+      "maximum_normalized_energy_residual": 2.224427104102408e-11,
+      "mean_nonlinear_iterations": 3.0,
+      "maximum_nonlinear_iterations": 3,
+      "process_peak_rss_MiB": 196.11328125,
+      "step_count": 1000,
+      "ultrafine_10um_neumann_heat_flux_energy_J": 5.980613978678422e-18,
+      "micro_200um_neumann_heat_flux_energy_J": 2.362532409061956e-15,
+      "peak_temperature_relative_difference_vs_finest": 0.16971622492206376
+    },
+    {
+      "nr": 96,
+      "nz": 192,
+      "wall_seconds": 115.59577647599963,
+      "integrated_source_power_W": 10.0,
+      "final_maximum_temperature_K": 345.8970562717476,
+      "final_minimum_temperature_K": 300.0,
+      "maximum_normalized_energy_residual": 1.5576935900006583e-11,
+      "mean_nonlinear_iterations": 3.0,
+      "maximum_nonlinear_iterations": 3,
+      "process_peak_rss_MiB": 196.11328125,
+      "step_count": 1000,
+      "ultrafine_10um_neumann_heat_flux_energy_J": 2.0361944492257736e-18,
+      "micro_200um_neumann_heat_flux_energy_J": 8.040379436609663e-16,
+      "peak_temperature_relative_difference_vs_finest": 0.06006473064684074
+    },
+    {
+      "nr": 192,
+      "nz": 384,
+      "wall_seconds": 578.5034638019997,
+      "integrated_source_power_W": 10.0,
+      "final_maximum_temperature_K": 348.8300181600089,
+      "final_minimum_temperature_K": 300.0,
+      "maximum_normalized_energy_residual": 1.670572588404475e-10,
+      "mean_nonlinear_iterations": 3.0,
+      "maximum_nonlinear_iterations": 3,
+      "process_peak_rss_MiB": 250.15625,
+      "step_count": 1000,
+      "ultrafine_10um_neumann_heat_flux_energy_J": 1.4705610583241536e-18,
+      "micro_200um_neumann_heat_flux_energy_J": 5.802445659217749e-16,
+      "peak_temperature_relative_difference_vs_finest": 0.0
+    }
+  ],
+  "source_power_max_absolute_error_W": 1.7763568394002505e-15,
+  "mapping": "area-averaged RVE face temperature or inward normal flux over the physical square face; alternatives, never simultaneous",
+  "finest_grid_mapped_neumann_energy_by_RVE_scale_J": {
+    "ultrafine_10um": 1.4705610583241536e-18,
+    "micro_200um": 5.802445659217749e-16
+  },
+  "coarse_peak_temperature_relative_difference_vs_finest": 0.16971622492206376,
+  "finest_two_grid_peak_temperature_relative_difference": 0.06006473064684074,
+  "grid_acceptance": "finest two successive grids differ by <3%; coarser grids are shown as trend, not individually required to be within 3%",
+  "scope": "homogeneous 70/30-equivalent medium; not a real contact or arc calculation"
+}

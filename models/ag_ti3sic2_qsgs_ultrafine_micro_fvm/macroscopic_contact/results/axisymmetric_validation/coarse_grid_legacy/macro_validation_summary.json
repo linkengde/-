@@ -1,0 +1,106 @@
+{
+  "status": "CHECK",
+  "configuration": {
+    "case_type": "numerical_validation_only_not_a_real_contact_or_arc_case",
+    "radius_m": 0.003,
+    "height_m": 0.006,
+    "nr": [
+      24,
+      48,
+      96
+    ],
+    "nz": [
+      48,
+      96,
+      192
+    ],
+    "Ag_volume_fraction": 0.7,
+    "Ti3SiC2_volume_fraction": 0.3,
+    "RVE_scale": "ultrafine_10um",
+    "interface_resistance_m2_K_W": 0.0,
+    "source_type": "truncated_axisymmetric_Gaussian_surface_flux",
+    "source_radius_m": 0.0006,
+    "gaussian_radius_m": 0.00025,
+    "absorbed_power_W": 10.0,
+    "pulse_duration_s": 0.001,
+    "dt_s": 1e-06,
+    "bottom_contact_resistance_m2_K_W": 1e-05,
+    "no_experimental_electrical_input_used": true,
+    "note": "3 mm radius and 6 mm height are arbitrary discretization test dimensions only"
+  },
+  "grid_manufactured_solution": [
+    {
+      "nr": 24,
+      "nz": 48,
+      "cells": 1152,
+      "linear_solution_max_error_K": 7.673861546209082e-12
+    },
+    {
+      "nr": 48,
+      "nz": 96,
+      "cells": 4608,
+      "linear_solution_max_error_K": 1.5859313862165436e-11
+    },
+    {
+      "nr": 96,
+      "nz": 192,
+      "cells": 18432,
+      "linear_solution_max_error_K": 1.1482370609883219e-11
+    }
+  ],
+  "macro_transient_cases": [
+    {
+      "nr": 24,
+      "nz": 48,
+      "wall_seconds": 25.06327063900244,
+      "integrated_source_power_W": 10.0,
+      "final_maximum_temperature_K": 331.8063162658773,
+      "final_minimum_temperature_K": 300.0,
+      "maximum_normalized_energy_residual": 4.6015234266179323e-11,
+      "step_count": 1000,
+      "ultrafine_10um_dirichlet_temperature_energy_J": null,
+      "ultrafine_10um_neumann_heat_flux_energy_J": 9.017843231175328e-17,
+      "micro_200um_dirichlet_temperature_energy_J": null,
+      "micro_200um_neumann_heat_flux_energy_J": 3.5548340961425635e-14,
+      "peak_temperature_relative_difference_vs_finest": 0.3070074891492159
+    },
+    {
+      "nr": 48,
+      "nz": 96,
+      "wall_seconds": 94.5556507059955,
+      "integrated_source_power_W": 10.000000000000002,
+      "final_maximum_temperature_K": 340.5427718145719,
+      "final_minimum_temperature_K": 300.0,
+      "maximum_normalized_energy_residual": 2.416906870978061e-11,
+      "step_count": 1000,
+      "ultrafine_10um_dirichlet_temperature_energy_J": null,
+      "ultrafine_10um_neumann_heat_flux_energy_J": 5.9805046078487635e-18,
+      "micro_200um_dirichlet_temperature_energy_J": null,
+      "micro_200um_neumann_heat_flux_energy_J": 2.3625572165767645e-15,
+      "peak_temperature_relative_difference_vs_finest": 0.11665855920660058
+    },
+    {
+      "nr": 96,
+      "nz": 192,
+      "wall_seconds": 445.2147440749977,
+      "integrated_source_power_W": 10.0,
+      "final_maximum_temperature_K": 345.8970562709672,
+      "final_minimum_temperature_K": 300.0,
+      "maximum_normalized_energy_residual": 1.950123954463576e-11,
+      "step_count": 1000,
+      "ultrafine_10um_dirichlet_temperature_energy_J": null,
+      "ultrafine_10um_neumann_heat_flux_energy_J": 2.034535162027963e-18,
+      "micro_200um_dirichlet_temperature_energy_J": null,
+      "micro_200um_neumann_heat_flux_energy_J": 8.036336131801667e-16,
+      "peak_temperature_relative_difference_vs_finest": 0.0
+    }
+  ],
+  "source_power_max_absolute_error_W": 1.7763568394002505e-15,
+  "mapping": "area-averaged RVE face temperature or inward normal flux over the physical square face; alternatives, never simultaneous",
+  "finest_grid_mapped_neumann_energy_by_RVE_scale_J": {
+    "ultrafine_10um": 2.034535162027963e-18,
+    "micro_200um": 8.036336131801667e-16
+  },
+  "coarse_peak_temperature_relative_difference_vs_finest": 0.3070074891492159,
+  "scope": "homogeneous 70/30-equivalent medium; not a real contact or arc calculation"
+}

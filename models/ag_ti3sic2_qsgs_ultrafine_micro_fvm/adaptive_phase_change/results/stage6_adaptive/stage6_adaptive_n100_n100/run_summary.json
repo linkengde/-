@@ -1,0 +1,119 @@
+{
+  "status": "COMPLETE",
+  "completion_definition": "first bracketed event with local maximum Ag liquid fraction <= 1e-8",
+  "physical_time_s": 1.5158491056864178e-09,
+  "simulated_cooling_duration_s": 5.158491056864177e-10,
+  "accepted_macro_trials": 236,
+  "accepted_half_steps": 472,
+  "rejected_trials_before_accept": 38,
+  "total_trial_work_seconds": 736.51405337092,
+  "wall_seconds": 415.5876480040024,
+  "peak_rss_mib": 539.05859375,
+  "endpoint_phase_metrics": {
+    "ag_max_liquid_fraction": 0.0,
+    "ag_bulk_liquid_fraction": 0.0,
+    "maximum_temperature_K": 1224.57739421197,
+    "minimum_temperature_K": 300.0
+  },
+  "energy_balance": {
+    "energy_residual_J": -7.095082991444382e-18,
+    "normalized_energy_residual": 8.973916662371849e-10,
+    "source_energy_J": 7.906339292401137e-09,
+    "boundary_energy_out_J": 2.482261313849223e-19,
+    "stored_enthalpy_J": 7.906339285057828e-09
+  },
+  "heat_end_metrics": {
+    "time_s": 1e-09,
+    "maximum_temperature_K": 1235.4015594980858,
+    "minimum_temperature_K": 300.0,
+    "ag_max_liquid_fraction": 0.8215594980858896,
+    "ag_bulk_liquid_fraction": 0.00012125016804016771,
+    "Ag_liquid_volume_m3": 8.487511762811742e-20,
+    "source_energy_J": 7.906339292401139e-09,
+    "stored_enthalpy_J": 7.906339298294304e-09,
+    "boundary_energy_out_J": 0.0,
+    "energy_residual_J": 5.89316555607279e-18,
+    "normalized_energy_residual": 7.453722049778674e-10
+  },
+  "events": [
+    {
+      "phase": "cooling",
+      "time_s": 1.0732973901187264e-09,
+      "event": "bulk_liquid_below_1e-4",
+      "value_before": 8.28439096244363e-09,
+      "value_after": -1.0966213511700781e-06,
+      "bracket_width_s": 3.721192202741521e-12
+    },
+    {
+      "phase": "cooling",
+      "time_s": 1.4974207402268938e-09,
+      "event": "bulk_liquid_below_1e-6",
+      "value_before": 1.0113688569137078e-07,
+      "value_after": -2.3819715663804732e-07,
+      "bracket_width_s": 5.046765217801544e-12
+    },
+    {
+      "phase": "cooling",
+      "time_s": 1.5137982063435885e-09,
+      "event": "bulk_liquid_below_1e-8",
+      "value_before": 5.0634543196036776e-08,
+      "value_after": -1.9041159309277394e-09,
+      "bracket_width_s": 2.1786394550932965e-12
+    },
+    {
+      "phase": "cooling",
+      "time_s": 1.5158491056864178e-09,
+      "event": "local_max_liquid_below_1e-8",
+      "value_before": 0.005667108848350583,
+      "value_after": -1e-08,
+      "bracket_width_s": 2.050899342829301e-12
+    }
+  ],
+  "configuration": {
+    "label": "stage6_adaptive_n100",
+    "resolution": 100,
+    "seed": 1105,
+    "domain_edge_m": 1e-05,
+    "Ag_volume_fraction": 0.7,
+    "material_set": "Pankratz_v2",
+    "solver": "Numba + EW-safe + FFT, backward-Euler step doubling",
+    "error_tolerances": {
+      "temperature_atol_K": 0.1,
+      "temperature_rtol": 0.0002,
+      "enthalpy_atol_fraction_latent": 0.002,
+      "liquid_fraction_atol": 0.002,
+      "liquid_fraction_rtol": 0.01,
+      "ag_bulk_liquid_fraction_atol": 1e-09,
+      "ag_bulk_liquid_fraction_rtol": 0.02,
+      "step_energy_rtol": 0.05,
+      "energy_balance_rtol": 0.001,
+      "phase_band_K": 5.0
+    },
+    "source_is_numerical_validation_pulse": true,
+    "source_rate_W_m3": 4e+18,
+    "source_radius_fraction_of_edge": 0.08,
+    "source_integration": {
+      "source_rate_W_m3": 4e+18,
+      "sphere_radius_m": 8.000000000000001e-07,
+      "source_power_W": 7.906339292401139,
+      "Ag_overlap_volume_m3": 1.9765848231002847e-18,
+      "sphere_discretized_volume_m3": 2.1446246721701445e-18,
+      "sphere_analytic_volume_m3": 2.1446605848506326e-18,
+      "sphere_volume_relative_quadrature_error": 1.6745158064540694e-05,
+      "method": "continuous sphere/Ag source integrated once on fixed QSGS seed geometry then volume-overlap remapped; no power renormalization",
+      "reference_grid": "150^3",
+      "target_grid": "100^3",
+      "reference_integral_W": 7.906339292401139,
+      "target_integral_W": 7.906339292401139,
+      "conservative_remap_relative_error": 0.0
+    },
+    "heating_duration_s": 1e-09,
+    "cooling_duration_s": 2e-06,
+    "interface_resistance_m2_K_W": 0.0,
+    "numba_threads": 4,
+    "event_time_tolerance_s": 1e-11,
+    "controller_revision": "stage6_step_doubling_v4_split_energy_freeze_event_stop"
+  },
+  "source_interpretation": "numerical localized volumetric pulse; not an arc history",
+  "stop_reason": "cooling stopped at bracketed local-complete-freeze event"
+}
