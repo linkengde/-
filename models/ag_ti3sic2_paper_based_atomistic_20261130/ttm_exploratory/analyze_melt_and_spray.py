@@ -260,8 +260,17 @@ def main():
 
     spray_path = ANALYSIS / "detached_cluster_summary.json"
     spray = json.loads(spray_path.read_text()) if spray_path.exists() else None
-    expansion_path = HERE / "micro" / "box_expansion.json"
-    box_expansion = json.loads(expansion_path.read_text()) if expansion_path.exists() else None
+    box_expansions = {}
+    run_summaries = {}
+    for model in MODELS:
+        expansion_path = HERE / model / "box_expansion.json"
+        box_expansions[model] = (
+            json.loads(expansion_path.read_text()) if expansion_path.exists() else None
+        )
+        run_summary_path = HERE / model / "trial_summary.json"
+        run_summaries[model] = (
+            json.loads(run_summary_path.read_text()) if run_summary_path.exists() else {}
+        )
     melt_times = {
         model: (entry["persistent_liquid_cluster_onset"]["first_candidate_time_ps"]
                 if entry["persistent_liquid_cluster_onset"] else None)
@@ -324,23 +333,43 @@ def main():
     if spray_models:
         nano_spray = spray_models["nano"].get("first_detached_component_ge_10_atoms_ps")
         micro_spray = spray_models["micro"].get("first_detached_component_ge_10_atoms_ps")
-        spray_order_note = (
-            f"The micro model first has a fully detached component of at least 10 Ag atoms at {micro_spray:.2f} ps "
-            f"and confirms persistence by ID overlap at {spray_models['micro']['persistent_detached_component_ge_10_atoms']['confirmed_time_ps']:.2f} ps; "
-            "the nano trajectory ends at 6.308 ps, so a cross-model spray order cannot be determined."
-            if micro_spray is not None and spray_models["micro"].get("persistent_detached_component_ge_10_atoms")
-            else (
-                f"The micro model first has a fully detached component of at least 10 Ag atoms at {micro_spray:.2f} ps; "
-                "the nano trajectory ends at 6.308 ps, so a cross-model spray order cannot be determined."
-                if micro_spray is not None
-                else "A 2-atom component appears in the micro model at 12 ps, but the nano trajectory ends at 6.308 ps and no >=10-atom fully detached component has yet been observed; true spray order is unresolved."
+        nano_persistent = spray_models["nano"].get("persistent_detached_component_ge_10_atoms")
+        micro_persistent = spray_models["micro"].get("persistent_detached_component_ge_10_atoms")
+        if nano_spray is not None and micro_spray is not None:
+            earlier = "nano" if nano_spray < micro_spray else "micro"
+            delta = abs(float(nano_spray) - float(micro_spray))
+            substantial_spray_order = (
+                f"{earlier.upper()}_EARLIER_BY_{delta:.2f}_PS_IN_THIS_EXPLORATORY_RUN"
             )
-        )
-        substantial_spray_order = (
-            "NO_GE_10_ATOM_DETACHED_COMPONENT_OBSERVED"
-            if nano_spray is None and micro_spray is None
-            else "INSUFFICIENT_COMMON_DURATION_OR_UNVALIDATED"
-        )
+            confirmations = []
+            for model, event_time, persistent in (
+                ("nano", nano_spray, nano_persistent),
+                ("micro", micro_spray, micro_persistent),
+            ):
+                confirmed = (
+                    f", persistence confirmed at {persistent['confirmed_time_ps']:.2f} ps"
+                    if persistent else ", persistence not confirmed"
+                )
+                confirmations.append(f"{model} {event_time:.2f} ps{confirmed}")
+            spray_order_note = (
+                "By the operational criterion of a fully detached Ag component with at least 10 atoms, "
+                f"the observed candidate order is {'; '.join(confirmations)}; "
+                f"nano is earlier by {delta:.2f} ps. This is a trajectory-level geometric diagnostic, "
+                "not a validated physical spray-onset prediction."
+            )
+        elif nano_spray is not None or micro_spray is not None:
+            observed = "nano" if nano_spray is not None else "micro"
+            missing = "micro" if observed == "nano" else "nano"
+            event_time = nano_spray if nano_spray is not None else micro_spray
+            substantial_spray_order = f"ONLY_{observed.upper()}_GE_10_ATOM_COMPONENT_OBSERVED_BY_COMMON_END"
+            spray_order_note = (
+                f"A fully detached component of at least 10 Ag atoms is observed in {observed} at {event_time:.2f} ps; "
+                f"none is observed in {missing} within the shared simulated duration. "
+                "This is an observed candidate order, not a validated physical spray-onset prediction."
+            )
+        else:
+            substantial_spray_order = "NO_GE_10_ATOM_DETACHED_COMPONENT_OBSERVED"
+            spray_order_note = "Neither model has a fully detached component of at least 10 Ag atoms in the analyzed interval."
     else:
         substantial_spray_order = "SPRAY_ANALYSIS_NOT_AVAILABLE"
         spray_order_note = "Spray analysis is not available."
@@ -351,7 +380,7 @@ def main():
         "first_two_atom_detached_cluster_ps": micro_spray_report.get("first_multiatom_detached_cluster_ps"),
         "first_ge10_atom_detached_cluster_ps": micro_spray_report.get("first_detached_component_ge_10_atoms_ps"),
         "persistent_ge10_confirmation_ps": micro_persistent_cluster.get("confirmed_time_ps") if micro_persistent_cluster else None,
-        "box_expanded_to_500A_ps": box_expansion.get("time_ps") if box_expansion else None,
+        "box_expanded_to_500A_ps": box_expansions["micro"].get("time_ps") if box_expansions["micro"] else None,
     }
     summary = {
         "validity_status": "DIAGNOSTIC_ONLY_UNVALIDATED_COMPOSITE_POTENTIAL_AND_TTM",
@@ -367,7 +396,16 @@ def main():
         "temperature_plus_mobile_disorder_candidate_order": qualified_melt_order,
         "initial_source_core_PTM_FCC_fraction": initial_core_fcc,
         "spray_summary": spray_models,
-        "micro_box_expansion": box_expansion,
+        "box_expansions": box_expansions,
+        "force_monitor": {
+            model: {
+                "threshold_eV_A": run_summaries[model].get("force_abort_threshold_eV_A"),
+                "maximum_mobile_Ag_force_eV_A": run_summaries[model].get("mobile_Ag_Fmax_max_eV_A"),
+                "completed_time_ps": run_summaries[model].get("duration_completed_ps"),
+                "status": run_summaries[model].get("status"),
+            }
+            for model in MODELS
+        },
         "event_order_interpretation": {
             "local_melt_like_candidate_order": melt_order,
             "local_melt_like_candidate_note": "Both first met the operational PTM plus displacement cluster criteria at the same saved time. The initial core is already largely non-FCC, so this is a mobile-disorder signal, not proof of a crystal-to-liquid transition.",
@@ -375,16 +413,26 @@ def main():
             "temperature_qualified_order_note": "Operational proxy: the source-weighted lattice temperature first reaches the bulk Ag melting-point reference while a nearby saved frame contains at least 50 connected mobile non-FCC Ag atoms. This does not establish thermodynamic melting.",
             "substantial_detached_cluster_ge_10_atoms_order": substantial_spray_order,
             "spray_order_note": spray_order_note,
-            "box_expansion_note": (
-                f"Micro box z-top expanded to {box_expansion['z_top_A']:.0f} A at {box_expansion['time_ps']:.2f} ps after the ejection trigger."
-                if box_expansion else "No automatic z-box expansion has been recorded."
-            ),
+            "box_expansion_note": "; ".join(
+                f"{model} box z-top expanded to {record['z_top_A']:.0f} A at {record['time_ps']:.2f} ps"
+                for model, record in box_expansions.items() if record
+            ) or "No automatic z-box expansion has been recorded.",
             "micro_model_event_sequence_ps": micro_event_sequence,
+            "nano_model_event_sequence_ps": {
+                "temperature_plus_mobile_disorder_candidate_ps": qualified_times.get("nano"),
+                "first_two_atom_detached_cluster_ps": spray_models["nano"].get("first_multiatom_detached_cluster_ps") if spray_models else None,
+                "first_ge10_atom_detached_cluster_ps": spray_models["nano"].get("first_detached_component_ge_10_atoms_ps") if spray_models else None,
+                "persistent_ge10_confirmation_ps": (
+                    spray_models["nano"].get("persistent_detached_component_ge_10_atoms", {}).get("confirmed_time_ps")
+                    if spray_models else None
+                ),
+                "box_expanded_to_500A_ps": box_expansions["nano"].get("time_ps") if box_expansions["nano"] else None,
+            },
         },
         "model_status": {name: reports[name]["trajectory_last_time_ps"] for name in reports},
         "limitations": [
             "Pure Ag PTM/displacement thresholds are only provisional in this high-defect composite.",
-            "The force safety stop truncates the nano trajectory; times after its stopping point cannot be compared.",
+            "The nano run used a user-requested 500 eV/A force cutoff and completed 25.5 ps; this exploratory cutoff does not validate the force field or physical event predictions.",
             "This WCA rigid-scaffold trajectory does not establish a physical spray prediction.",
             "The initial source-core Ag PTM-FCC fractions differ substantially between geometries, indicating distinct starting local structures.",
             "At 6.25 ps the integrated nominal source input is about 22,091 eV (nano) versus 34,922 eV (micro), so this is not a matched absorbed-dose comparison.",

@@ -103,50 +103,71 @@ axes[3].legend(loc="upper left", ncol=3)
 common_end = float(SUMMARY["common_comparison_window_end_ps"])
 for ax in axes:
     ax.axvline(common_end, color="#444444", ls="--", lw=1.0, alpha=0.8)
-axes[3].annotate("共同采样终点 6.25 ps\n纳米轨迹随后因力阈值停止",
+axes[3].annotate(f"共同采样终点 {common_end:.1f} ps\n两模型轨迹均到此",
                  xy=(common_end, 0.18), xycoords=("data", "axes fraction"),
-                 xytext=(8, 0), textcoords="offset points", ha="left", va="center",
+                 xytext=(-8, 0), textcoords="offset points", ha="right", va="center",
                  fontsize=8, color="#333333")
 
-spray_micro = SUMMARY.get("spray_summary", {}).get("micro", {})
-pair_time = spray_micro.get("first_multiatom_detached_cluster_ps")
-if pair_time is not None:
-    axes[3].axvline(float(pair_time), color=MODELS["micro"]["color"], ls=":", lw=1.2, alpha=0.9)
-    axes[3].annotate("12 ps：首次脱离团簇仅 2 个 Ag 原子",
-                     xy=(float(pair_time), 2), xytext=(12.3, 37), textcoords="data",
-                     fontsize=8, color=MODELS["micro"]["color"],
-                     arrowprops={"arrowstyle": "->", "color": MODELS["micro"]["color"], "lw": 0.8})
-substantial_time = spray_micro.get("first_detached_component_ge_10_atoms_ps")
-if substantial_time is not None:
-    micro_spray_rows = [row for row in spray_rows if row["model"] == "micro"]
-    onset_row = min(micro_spray_rows, key=lambda row: abs(float(row["time_ps"]) - float(substantial_time)))
-    persistent = spray_micro.get("persistent_detached_component_ge_10_atoms")
-    label = f"{float(substantial_time):.2f} ps：首次出现 ≥10 原子脱离团簇"
-    if persistent:
-        label += f"\n{float(persistent['confirmed_time_ps']):.2f} ps：原子 ID 连续性确认"
-    axes[3].annotate(label,
-                     xy=(float(substantial_time), int(onset_row["largest_detached_cluster_atoms"])),
-                     xytext=(10.2, 64), textcoords="data", ha="left",
-                     fontsize=8, color=MODELS["micro"]["color"],
-                     arrowprops={"arrowstyle": "->", "color": MODELS["micro"]["color"], "lw": 0.8})
-box_expansion = SUMMARY.get("micro_box_expansion")
-if box_expansion:
-    expansion_time = float(box_expansion["time_ps"])
-    axes[3].axvline(expansion_time, color="#6A4C93", ls="-.", lw=1.1,
-                    label="微米盒高扩至 500 Å")
-    axes[3].annotate(f"{expansion_time:.2f} ps：z 上限扩至 500 Å",
-                     xy=(expansion_time, 10), xytext=(18.7, 30), textcoords="data",
-                     fontsize=8, color="#6A4C93",
-                     arrowprops={"arrowstyle": "->", "color": "#6A4C93", "lw": 0.8})
-    axes[3].legend(loc="upper left", ncol=2)
+spray_summary = SUMMARY.get("spray_summary", {})
+for model, x_text, y_text in (("nano", 7.7, 560), ("micro", 13.2, 1020)):
+    result = spray_summary.get(model, {})
+    pair_time = result.get("first_multiatom_detached_cluster_ps")
+    if pair_time is not None and (model == "micro" or pair_time != result.get("first_detached_component_ge_10_atoms_ps")):
+        axes[3].axvline(float(pair_time), color=MODELS[model]["color"], ls=":", lw=1.0, alpha=0.7)
+        axes[3].annotate(f"{float(pair_time):.2f} ps：首个多原子脱离团簇",
+                         xy=(float(pair_time), 2), xytext=(float(pair_time) + 0.15, 75 if model == "nano" else 37),
+                         textcoords="data", fontsize=7.5, color=MODELS[model]["color"],
+                         arrowprops={"arrowstyle": "->", "color": MODELS[model]["color"], "lw": 0.7})
+    substantial_time = result.get("first_detached_component_ge_10_atoms_ps")
+    if substantial_time is not None:
+        model_spray_rows = [row for row in spray_rows if row["model"] == model]
+        onset_row = min(model_spray_rows, key=lambda row: abs(float(row["time_ps"]) - float(substantial_time)))
+        persistent = result.get("persistent_detached_component_ge_10_atoms")
+        label = f"{float(substantial_time):.2f} ps：首个 ≥10 原子脱离团簇"
+        if persistent:
+            label += f"\n{float(persistent['confirmed_time_ps']):.2f} ps：ID 持续性确认"
+        axes[3].axvline(float(substantial_time), color=MODELS[model]["color"], ls="--", lw=1.0, alpha=0.7)
+        axes[3].annotate(label,
+                         xy=(float(substantial_time), int(onset_row["largest_detached_cluster_atoms"])),
+                         xytext=(x_text, y_text), textcoords="data", ha="left",
+                         fontsize=7.8, color=MODELS[model]["color"],
+                         arrowprops={"arrowstyle": "->", "color": MODELS[model]["color"], "lw": 0.8})
+
+for model, result in SUMMARY.get("box_expansions", {}).items():
+    if result:
+        expansion_time = float(result["time_ps"])
+        axes[3].axvline(expansion_time, color="#6A4C93", ls="-.", lw=1.0, alpha=0.7,
+                        label=f"{MODELS[model]['label']}盒高扩至 500 Å")
+        axes[3].annotate(f"{expansion_time:.2f} ps：{model} z 上限扩至 500 Å",
+                         xy=(expansion_time, 12),
+                         xytext=(expansion_time + 0.2, 240 if model == "nano" else 360),
+                         textcoords="data", fontsize=7.4, color="#6A4C93",
+                         arrowprops={"arrowstyle": "->", "color": "#6A4C93", "lw": 0.7})
+axes[3].legend(loc="upper left", ncol=2)
 
 fig.suptitle("熔化线索与喷溅判据分开评估（探索性轨迹）", fontsize=15, y=0.995)
 fig.text(0.5, 0.034,
-         "联合操作指标（源区温度达到 Ag 熔点参考且邻近帧有移动无序团簇）：纳米 5.84 ps，微米 6.37 ps；纳米早 0.53 ps。真实熔化仍未证实。",
+         "温度+结构联合操作指标：纳米 5.84 ps，微米 6.37 ps（纳米早 0.53 ps）；实际熔化起点仍未证实。",
          ha="center", fontsize=9.5)
+spray_models = SUMMARY.get("spray_summary", {})
+nano_spray = spray_models.get("nano", {})
+micro_spray = spray_models.get("micro", {})
+nano_time = nano_spray.get("first_detached_component_ge_10_atoms_ps")
+micro_time = micro_spray.get("first_detached_component_ge_10_atoms_ps")
+if nano_time is not None and micro_time is not None:
+    nano_confirmed = nano_spray.get("persistent_detached_component_ge_10_atoms", {}).get("confirmed_time_ps")
+    micro_confirmed = micro_spray.get("persistent_detached_component_ge_10_atoms", {}).get("confirmed_time_ps")
+    nano_confirmed_text = f"（持续确认 {nano_confirmed:.2f} ps）" if nano_confirmed is not None else ""
+    micro_confirmed_text = f"（持续确认 {micro_confirmed:.2f} ps）" if micro_confirmed is not None else ""
+    spray_note = (
+        f"≥10 原子脱离团簇：纳米 {nano_time:.2f} ps{nano_confirmed_text}；"
+        f"微米 {micro_time:.2f} ps{micro_confirmed_text}；纳米早 {abs(nano_time - micro_time):.2f} ps。"
+    )
+else:
+    spray_note = SUMMARY.get("event_order_interpretation", {}).get("spray_order_note", "")
 fig.text(0.5, 0.014,
-         "初始 Ag 核心 PTM-FCC 为 7.5% / 52.9%；冷态准入未通过，界面 WCA 未标定，吸收能量不匹配。跨模型实际熔化/喷溅先后仍未确定。",
-         ha="center", fontsize=8.3, color="#333333")
+         "喷溅几何代理：" + spray_note + "物理预测尚未验证。",
+         ha="center", fontsize=8.0, color="#333333")
 fig.tight_layout(rect=(0, 0.065, 1, 0.975))
 
 png = ANALYSIS / "melt_vs_spray_event_order_diagnostic.png"

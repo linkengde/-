@@ -3,8 +3,8 @@
   "melting_and_spray_are_separate_events": true,
   "spray_definition": "whole Ag-Ag component (<=4 A) lies above original surface z=150 A; report multiatom components separately",
   "melting_definition": "PTM non-FCC plus >=1 A displacement over ~1 ps in the initial source-core Ag; persistent local-liquid candidate requires >=50 connected flagged atoms for 3 samples and >=max(10,20% of smaller cluster) adjacent ID overlap",
-  "common_comparison_window_end_ps": 6.25,
-  "common_comparison_last_shared_saved_step": 12500,
+  "common_comparison_window_end_ps": 25.5,
+  "common_comparison_last_shared_saved_step": 51000,
   "persistent_melt_candidate_time_ps": {
     "nano": 1.0,
     "micro": 1.0
@@ -36,16 +36,28 @@
   "spray_summary": {
     "nano": {
       "label": "纳米模型（细骨架）",
-      "first_any_fully_detached_cluster_ps": null,
-      "first_multiatom_detached_cluster_ps": null,
-      "first_detached_component_ge_10_atoms_ps": null,
-      "persistent_detached_component_ge_10_atoms": null,
-      "largest_detached_cluster_atoms_observed": 0,
-      "final_time_ps": 6.308,
-      "final_detached_cluster_count": 0,
-      "final_detached_Ag_atoms": 0,
-      "final_multiatom_detached_Ag_atoms": 0,
-      "final_largest_detached_cluster_atoms": 0
+      "first_any_fully_detached_cluster_ps": 6.75,
+      "first_multiatom_detached_cluster_ps": 6.75,
+      "first_detached_component_ge_10_atoms_ps": 6.75,
+      "persistent_detached_component_ge_10_atoms": {
+        "first_candidate_time_ps": 6.75,
+        "confirmed_time_ps": 7.25,
+        "minimum_cluster_atoms": 37,
+        "adjacent_cluster_overlap_atoms": [
+          37,
+          37
+        ],
+        "minimum_required_overlap_atoms": [
+          8,
+          8
+        ]
+      },
+      "largest_detached_cluster_atoms_observed": 1111,
+      "final_time_ps": 25.5,
+      "final_detached_cluster_count": 521,
+      "final_detached_Ag_atoms": 4995,
+      "final_multiatom_detached_Ag_atoms": 4947,
+      "final_largest_detached_cluster_atoms": 1111
     },
     "micro": {
       "label": "微米模型（粗骨架）",
@@ -73,36 +85,66 @@
       "final_largest_detached_cluster_atoms": 111
     }
   },
-  "micro_box_expansion": {
-    "step": 35040,
-    "time_ps": 17.52,
-    "z_top_A": 500.0,
-    "trigger": "Ag z>160 A, vz>0 and nearest Ag distance >8 A",
-    "detached_atoms_at_trigger": 1
+  "box_expansions": {
+    "nano": {
+      "step": 29480,
+      "time_ps": 14.74,
+      "z_top_A": 500.0,
+      "trigger": "Ag z>160 A, vz>0 and nearest Ag distance >8 A",
+      "detached_atoms_at_trigger": 1
+    },
+    "micro": {
+      "step": 35040,
+      "time_ps": 17.52,
+      "z_top_A": 500.0,
+      "trigger": "Ag z>160 A, vz>0 and nearest Ag distance >8 A",
+      "detached_atoms_at_trigger": 1
+    }
+  },
+  "force_monitor": {
+    "nano": {
+      "threshold_eV_A": 500.0,
+      "maximum_mobile_Ag_force_eV_A": 45.005396709865344,
+      "completed_time_ps": 25.5,
+      "status": "COMPLETED"
+    },
+    "micro": {
+      "threshold_eV_A": 50.0,
+      "maximum_mobile_Ag_force_eV_A": 46.245080254623666,
+      "completed_time_ps": 25.5,
+      "status": "COMPLETED"
+    }
   },
   "event_order_interpretation": {
     "local_melt_like_candidate_order": "SAME_WITHIN_0P25_PS_SAVED_FRAME_RESOLUTION",
     "local_melt_like_candidate_note": "Both first met the operational PTM plus displacement cluster criteria at the same saved time. The initial core is already largely non-FCC, so this is a mobile-disorder signal, not proof of a crystal-to-liquid transition.",
     "physical_melting_onset_order": "UNRESOLVED_INITIAL_CORE_ALREADY_DISORDERED_AND_COLD_STATE_GATE_FAILED",
     "temperature_qualified_order_note": "Operational proxy: the source-weighted lattice temperature first reaches the bulk Ag melting-point reference while a nearby saved frame contains at least 50 connected mobile non-FCC Ag atoms. This does not establish thermodynamic melting.",
-    "substantial_detached_cluster_ge_10_atoms_order": "INSUFFICIENT_COMMON_DURATION_OR_UNVALIDATED",
-    "spray_order_note": "The micro model first has a fully detached component of at least 10 Ag atoms at 17.25 ps and confirms persistence by ID overlap at 17.75 ps; the nano trajectory ends at 6.308 ps, so a cross-model spray order cannot be determined.",
-    "box_expansion_note": "Micro box z-top expanded to 500 A at 17.52 ps after the ejection trigger.",
+    "substantial_detached_cluster_ge_10_atoms_order": "NANO_EARLIER_BY_10.50_PS_IN_THIS_EXPLORATORY_RUN",
+    "spray_order_note": "By the operational criterion of a fully detached Ag component with at least 10 atoms, the observed candidate order is nano 6.75 ps, persistence confirmed at 7.25 ps; micro 17.25 ps, persistence confirmed at 17.75 ps; nano is earlier by 10.50 ps. This is a trajectory-level geometric diagnostic, not a validated physical spray-onset prediction.",
+    "box_expansion_note": "nano box z-top expanded to 500 A at 14.74 ps; micro box z-top expanded to 500 A at 17.52 ps",
     "micro_model_event_sequence_ps": {
       "temperature_plus_mobile_disorder_candidate_ps": 6.37,
       "first_two_atom_detached_cluster_ps": 12.0,
       "first_ge10_atom_detached_cluster_ps": 17.25,
       "persistent_ge10_confirmation_ps": 17.75,
       "box_expanded_to_500A_ps": 17.52
+    },
+    "nano_model_event_sequence_ps": {
+      "temperature_plus_mobile_disorder_candidate_ps": 5.84,
+      "first_two_atom_detached_cluster_ps": 6.75,
+      "first_ge10_atom_detached_cluster_ps": 6.75,
+      "persistent_ge10_confirmation_ps": 7.25,
+      "box_expanded_to_500A_ps": 14.74
     }
   },
   "model_status": {
-    "nano": 6.308,
+    "nano": 25.5,
     "micro": 25.5
   },
   "limitations": [
     "Pure Ag PTM/displacement thresholds are only provisional in this high-defect composite.",
-    "The force safety stop truncates the nano trajectory; times after its stopping point cannot be compared.",
+    "The nano run used a user-requested 500 eV/A force cutoff and completed 25.5 ps; this exploratory cutoff does not validate the force field or physical event predictions.",
     "This WCA rigid-scaffold trajectory does not establish a physical spray prediction.",
     "The initial source-core Ag PTM-FCC fractions differ substantially between geometries, indicating distinct starting local structures.",
     "At 6.25 ps the integrated nominal source input is about 22,091 eV (nano) versus 34,922 eV (micro), so this is not a matched absorbed-dose comparison."
@@ -111,9 +153,9 @@
     "nano": {
       "model": "nano",
       "label": "纳米模型（细骨架）",
-      "frames_analyzed": 27,
+      "frames_analyzed": 104,
       "trajectory_first_time_ps": 0.0,
-      "trajectory_last_time_ps": 6.308,
+      "trajectory_last_time_ps": 25.5,
       "source_core_definition": "initial Ag within r_xy<=30.0 A and surface depth 0-60.0 A",
       "source_core_Ag_atoms": 2320,
       "liquid_flag_definition": "PTM non-FCC AND minimum-image displacement >=1.0 A over preceding ~1 ps; source-core Ag only",
