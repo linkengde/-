@@ -7,6 +7,9 @@ from pathlib import Path
 
 # 将 Matplotlib 缓存放到可写临时目录，适用于只读的云端 HOME。
 os.environ.setdefault("MPLCONFIGDIR", "/tmp/ag_md_matplotlib_cache")
+os.environ.setdefault("XDG_CACHE_HOME", "/tmp/ag_md_xdg_cache")
+Path(os.environ["MPLCONFIGDIR"]).mkdir(parents=True, exist_ok=True)
+Path(os.environ["XDG_CACHE_HOME"]).mkdir(parents=True, exist_ok=True)
 
 import matplotlib
 
@@ -38,6 +41,16 @@ def set_chinese_font() -> None:
             ).get_name()
             break
     matplotlib.rcParams["axes.unicode_minus"] = False
+    # 提高标题、坐标和图例字号，便于投影展示及论文缩放阅读。
+    matplotlib.rcParams.update({
+        "font.size": 12,
+        "axes.titlesize": 15,
+        "axes.labelsize": 13,
+        "xtick.labelsize": 11,
+        "ytick.labelsize": 11,
+        "legend.fontsize": 11,
+        "lines.linewidth": 1.9,
+    })
 
 
 def main() -> None:
@@ -60,7 +73,7 @@ def main() -> None:
         rows = data[data["模型"] == model].sort_values("时间_ps")
         for ax, (column, _ylabel, _title) in zip(axes, panels):
             ax.plot(
-                rows["时间_ps"], rows[column], "-", lw=1.5,
+                rows["时间_ps"], rows[column], "-", lw=1.9,
                 color=COLORS[model], label=DISPLAY_NAMES[model],
             )
 
@@ -71,17 +84,17 @@ def main() -> None:
         ax.legend(loc="upper left")
 
     # 竖虚线是求解器记录的首次实际 TTM 脱耦时刻，与(c)动态筛查曲线分开表达。
-    axes[2].axvline(30.19, color=COLORS["纳米 B"], ls="--", lw=1.1, alpha=0.85)
-    axes[2].axvline(40.56, color=COLORS["微米 M3*"], ls="--", lw=1.1, alpha=0.85)
+    axes[2].axvline(30.19, color=COLORS["纳米 B"], ls="--", lw=1.4, alpha=0.85)
+    axes[2].axvline(40.56, color=COLORS["微米 M3*"], ls="--", lw=1.4, alpha=0.85)
     axes[2].text(
         0.98, 0.97,
         "首次实际 TTM 脱耦：纳米 30.19 ps；微米 40.56 ps（纳米先发生，早 10.37 ps）",
-        transform=axes[2].transAxes, ha="right", va="top", fontsize=8,
+        transform=axes[2].transAxes, ha="right", va="top", fontsize=10,
         bbox={"facecolor": "white", "alpha": 0.9, "edgecolor": "none"},
     )
 
     fig.suptitle("Ag 表面脱离与喷溅候选统计（0–200 ps）", fontsize=16)
-    fig.savefig(PNG, dpi=190, bbox_inches="tight")
+    fig.savefig(PNG, dpi=350, bbox_inches="tight")
     fig.savefig(PDF, bbox_inches="tight")
     plt.close(fig)
     print(f"已输出：{PNG}\n已输出：{PDF}")
