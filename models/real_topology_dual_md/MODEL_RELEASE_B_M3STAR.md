@@ -20,6 +20,28 @@ The unadjusted M3 candidate used to document the composition-matching step is re
 
 The candidate sweeps and the six-step M3* mass-ratio search history are preserved in [`xrt_inspired_candidates/finer_review/catalogue.json`](xrt_inspired_candidates/finer_review/catalogue.json), [`xrt_inspired_candidates/micro_review/catalogue.json`](xrt_inspired_candidates/micro_review/catalogue.json), and `equal_heat_input_100ps/matched_composition/M3_star_attempt_1..6/geometry_report.json`.
 
+## Reproduce the selected pair in another workspace
+
+From a fresh clone of this branch, run the following from the repository root (Python 3.12):
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r models/real_topology_dual_md/requirements-model-repro.txt
+python models/real_topology_dual_md/reproduce_selected_models.py --output /tmp/ag-b-m3star-reproduced
+```
+
+The script deterministically grows the selected 64³ QSGS phase fields, atomizes Ti₃SiC₂ from the tracked CIF and Ag on an FCC lattice, and writes `atoms.data`, `phase_field.npz`, and `geometry_report.json` for each model. It checks two-phase spanning connectivity, matches M3*'s Ag/Ti₃SiC₂ mass ratio to B within 0.5%, and compares the regenerated coordinates and phase arrays with the canonical files in this repository. The output path must not already exist. The script does not run MD, heat the models, or modify the released models or historical simulations.
+
+To start from the uploaded GitHub branch:
+
+```bash
+git clone --branch codex/b-m3-equal-heat-input-100ps https://github.com/linkengde/- b-m3-reproduction
+cd b-m3-reproduction
+```
+
+Then run the environment setup and reproduction commands above. Tested package versions are pinned in [`requirements-model-repro.txt`](requirements-model-repro.txt).
+
 ## Model parameters and checks
 
 | Property | B | M3* |
