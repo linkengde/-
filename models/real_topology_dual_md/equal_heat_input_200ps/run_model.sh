@@ -22,9 +22,23 @@ if [[ -n "${MPI_LIBRARY}" ]]; then
     MPI_LIBRARY_DIR="$(dirname "${MPI_LIBRARY}")"
     ln -sfn "$(basename "${MPI_LIBRARY}")" "${MPI_LIBRARY_DIR}/libmpi.so.12"
     export LD_LIBRARY_PATH="${MPI_LIBRARY_DIR}${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}"
-elif ! ldconfig -p 2>/dev/null | grep -q 'libmpi.so.12'; then
-    echo "未找到 MPICH 运行库 libmpi.so.12；请安装系统 MPICH 运行库或设置 LD_LIBRARY_PATH。" >&2
-    exit 2
+else
+    MPI_FOUND=0
+    if ldconfig -p 2>/dev/null | grep -q 'libmpi.so.12'; then
+        MPI_FOUND=1
+    else
+        IFS=':' read -r -a SEARCH_DIRS <<< "${LD_LIBRARY_PATH:-}"
+        for SEARCH_DIR in "${SEARCH_DIRS[@]}"; do
+            if [[ -e "${SEARCH_DIR}/libmpi.so.12" ]]; then
+                MPI_FOUND=1
+                break
+            fi
+        done
+    fi
+    if (( MPI_FOUND == 0 )); then
+        echo "未找到 MPICH 运行库 libmpi.so.12；请安装系统 MPICH 运行库或设置 LD_LIBRARY_PATH。" >&2
+        exit 2
+    fi
 fi
 export OMP_NUM_THREADS="${OMP_NUM_THREADS:-2}"
 
