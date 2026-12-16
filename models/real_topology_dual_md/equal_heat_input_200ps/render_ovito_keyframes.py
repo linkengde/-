@@ -20,8 +20,8 @@ ROOT = Path(__file__).resolve().parent
 OUTPUT = ROOT / "ovito_keyframes_3d"
 RUN_DIR = Path("/tmp/ag_b_m3star_equal_source_200ps")
 FONT_PATH = "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"
-AG_COLOR = (211, 67, 57)
-SKELETON_COLOR = (106, 124, 137)
+AG_COLOR = (94, 174, 232)
+SKELETON_COLOR = (0, 0, 0)
 RENDER_SIZE = (1200, 900)
 KEY_TIMES_PS = (0, 20, 52, 55, 66, 70, 90, 100, 150, 200)
 
@@ -40,9 +40,9 @@ def styled_pipeline(path: Path):
         ComputePropertyModifier(
             output_property="Color",
             expressions=[
-                "(ParticleType == 4) ? 0.827 : 0.416",
-                "(ParticleType == 4) ? 0.263 : 0.486",
-                "(ParticleType == 4) ? 0.224 : 0.537",
+                "(ParticleType == 4) ? 0.369 : 0.0",
+                "(ParticleType == 4) ? 0.682 : 0.0",
+                "(ParticleType == 4) ? 0.910 : 0.0",
             ],
         )
     )
@@ -92,10 +92,10 @@ def make_comparison(png_b: Path, png_m: Path, output: Path, time_ps: int,
                                fill=(255, 255, 255), outline=(215, 215, 215), width=2)
         draw.text((x + 30, 127), name, fill=color, font=font_label)
     legend_y = RENDER_SIZE[1] + 135
-    draw.ellipse((1450, legend_y - 11, 1472, legend_y + 11), fill=AG_COLOR)
-    draw.text((1482, legend_y - 16), "Ag", fill=(40, 45, 50), font=font_small)
-    draw.ellipse((1540, legend_y - 11, 1562, legend_y + 11), fill=SKELETON_COLOR)
-    draw.text((1572, legend_y - 16), "Ti3SiC2 骨架", fill=(40, 45, 50), font=font_small)
+    draw.ellipse((1200, legend_y - 11, 1222, legend_y + 11), fill=AG_COLOR)
+    draw.text((1232, legend_y - 16), "Ag（浅蓝）", fill=(40, 45, 50), font=font_small)
+    draw.ellipse((1430, legend_y - 11, 1452, legend_y + 11), fill=SKELETON_COLOR)
+    draw.text((1462, legend_y - 16), "Ti3SiC2 骨架（黑）", fill=(40, 45, 50), font=font_small)
     output.parent.mkdir(parents=True, exist_ok=True)
     canvas.save(output, quality=95)
 
@@ -178,8 +178,9 @@ def main() -> None:
     (output_dir / "README.md").write_text(
         "# OVITO 三维关键帧\n\n"
         "图片直接由 OVITO 读取对应 MD dump 帧并用 Tachyon 渲染；没有插值原子坐标。"
-        "每个时刻包含全域喷溅视图与材料区细节视图。纳米 B 为蓝色标签，微米 M3* 为红色标签；"
-        "结构中 Ag 为红色，Ti₃SiC₂ 固定骨架为灰蓝色。\n",
+        "每个时刻包含全域喷溅视图与材料区细节视图。纳米 B 为蓝色标签，微米拓扑代表模型 M3* 为红色标签；"
+        "两者都显示在相同的 200×200×300 Å 模拟盒中，M3* 不是字面尺寸的微米模型。"
+        "结构中 Ag 为浅蓝色，Ti₃SiC₂ 固定骨架为黑色。\n",
         encoding="utf-8",
     )
     print(f"已导出 {len(rows)} 个真实时间帧，每帧两种相机视图：{output_dir}")
