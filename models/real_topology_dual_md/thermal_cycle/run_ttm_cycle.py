@@ -280,6 +280,7 @@ def run(args):
         on_steps = int(round((args.source_on_ps if args.mode == "scheduled" else args.switch_on_ps) / DT_PS))
         moving_steps = max(1, int(round(args.moving_average_ps / DT_PS)))
         s["window"] = deque(s["window"], maxlen=moving_steps)
+        source_hit = bool(s["source_hit"])
         if args.mode == "cold-test":
             end_step = start_step + max(1, int(round(args.test_ps / DT_PS)))
             off_step = start_step
@@ -315,7 +316,6 @@ def run(args):
         checkpoint_steps = max(1, int(round(args.checkpoint_ps / DT_PS)))
         previous_checkpoint = start_step
         started = time.monotonic()
-        source_hit = bool(s["source_hit"])
         final_residual = 0.0
         with metrics_file.open("w", newline="", encoding="utf-8") as stream:
             writer = csv.DictWriter(stream, fieldnames=columns)
