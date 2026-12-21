@@ -4,7 +4,7 @@
 
 ## 文件
 
-- `structure_evidence_q6_ptm_msd_0_40ps.png`：高分辨率预览图
+- `structure_evidence_q6_ptm_msd_0_40ps.png`：450 dpi 高清预览图
 - `structure_evidence_q6_ptm_msd_0_40ps.pdf`：矢量版图
 - `metrics_0_40ps.csv`：图中数值，采样时间为 0、5、10、15、20、25、30、35、40 ps
 

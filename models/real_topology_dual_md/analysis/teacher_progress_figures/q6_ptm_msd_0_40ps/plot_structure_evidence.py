@@ -49,8 +49,8 @@ def main() -> None:
     )
 
     data = load_rows()
-    fig, axes = plt.subplots(1, 3, figsize=(16.49, 5.393), dpi=300)
-    fig.suptitle("Ag熔化与迁移的结构证据（0–40 ps）", fontsize=17, y=0.985)
+    fig, axes = plt.subplots(1, 3, figsize=(16.49, 5.393), dpi=450)
+    fig.suptitle("Ag熔化与迁移的结构证据（0–40 ps）", fontsize=19, y=0.985)
 
     panels = [
         ("q6", "Ag局部取向有序度", "平均 $Q_6$", (0.45, 0.62)),
@@ -65,22 +65,24 @@ def main() -> None:
                 [row[key] for row in series],
                 color=COLORS[model],
                 marker="o",
-                markersize=4.3,
-                linewidth=2.0,
+                markersize=6.0,
+                linewidth=2.8,
                 label=LABELS[model],
             )
-        ax.set_title(title, fontsize=14, pad=9)
-        ax.set_xlabel("时间（ps）", fontsize=11.5)
-        ax.set_ylabel(ylabel, fontsize=11.5)
+        ax.set_title(title, fontsize=16, pad=11)
+        ax.set_xlabel("时间（ps）", fontsize=13)
+        ax.set_ylabel(ylabel, fontsize=13)
         ax.set_xlim(0, 40)
         ax.set_ylim(*ylim)
         ax.set_xticks(range(0, 41, 5))
-        ax.grid(True, color="#b8b8b8", alpha=0.28, linewidth=0.7)
-        ax.tick_params(labelsize=9.5)
-        ax.legend(loc="upper right", fontsize=10, frameon=True)
+        ax.grid(True, color="#b8b8b8", alpha=0.28, linewidth=0.9)
+        ax.tick_params(labelsize=11, width=1.1, length=5)
+        ax.legend(loc="upper right", fontsize=11.5, frameon=True, markerscale=1.0)
+        for spine in ax.spines.values():
+            spine.set_linewidth(1.1)
 
     fig.tight_layout(rect=(0, 0, 1, 0.95), w_pad=1.6)
-    fig.savefig(PNG_PATH, dpi=300, facecolor="white")
+    fig.savefig(PNG_PATH, dpi=450, facecolor="white")
     fig.savefig(PDF_PATH, facecolor="white")
     plt.close(fig)
 
