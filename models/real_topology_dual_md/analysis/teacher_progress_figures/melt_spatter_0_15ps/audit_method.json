@@ -1,0 +1,144 @@
+{
+  "source": "OVITO 3.18.0; exact LAMMPS snapshots; Q6 maps from existing OVITO analysis",
+  "times_ps": [
+    0,
+    5,
+    10,
+    15
+  ],
+  "models": {
+    "B": {
+      "initial_path": "/workspace/b-m3-reproduction/models/real_topology_dual_md/xrt_inspired_candidates/finer_review/B/atoms.data",
+      "initial_ag_atoms": 138762,
+      "initial_ptm_fcc_percent": 19.635058589527393,
+      "initial_surface_z_A": 198.36499999999995,
+      "fixed_base_ag_atoms": 18149,
+      "q6_cutoff_from_initial_fcc_p10": 0.5745241085551043,
+      "lammps_step_offset": 15000
+    },
+    "M3_star": {
+      "initial_path": "/workspace/b-m3-reproduction/models/real_topology_dual_md/equal_heat_input_100ps/matched_composition/M3_star/atoms.data",
+      "initial_ag_atoms": 148780,
+      "initial_ptm_fcc_percent": 40.98803602634763,
+      "initial_surface_z_A": 198.36499999999995,
+      "fixed_base_ag_atoms": 19243,
+      "q6_cutoff_from_initial_fcc_p10": 0.5745241085551043,
+      "lammps_step_offset": 5000
+    }
+  },
+  "trajectory_time_mapping": "0 ps uses the initial atoms.data; later exact snapshots use frame_{time_ps*2000}.dump.gz; actual LAMMPS timestep = lammps_step_offset + time_ps*2000; dt=0.0005 ps",
+  "per_atom_displacement": "Unwrapped per atom by accumulating 1 ps frame-to-frame minimum-image x/y displacement from 0 ps; z is nonperiodic; not replaced by global MSD.",
+  "q6": {
+    "source_cutoff_A": 3.5,
+    "baseline_threshold": "per-model 10% quantile of 0 ps PTM-FCC Ag Q6"
+  },
+  "coordination": {
+    "source": "Ag-only neighbors",
+    "cutoff_A": 3.5,
+    "low_coordination_max": 8,
+    "ideal_fcc_reference": "12 neighbors in first shell"
+  },
+  "base_and_surface": {
+    "fixed_ag_base": "initial Ag z < 20.0 Å from LAMMPS fixed-base region",
+    "top_surface_band": "current z >= initial Ag surface z - 10.0 Å; early top-surface Ag can be blue only with small per-atom displacement and ordered structure; mobile top-surface Ag is red",
+    "ttm_escape_z_A": 210.0,
+    "ttm_detachment_ids": "detached_atom_ids saved in matching TTM checkpoint; original detector requires z>210 Å, positive vz, and nearest Ag distance >8 Å"
+  },
+  "classification": {
+    "blue": "PTM FCC, Q6 >= initial-FCC p10, Ag coordination >=9, and per-atom displacement <=1 Å",
+    "gray": "all remaining Ag not in blue or red classes",
+    "red": "per-atom displacement >=2.5 Å and (non-FCC OR in top surface band OR Ag coordination <=8), OR TTM-detached; fixed bottom Ag excluded. Q6 does not veto red, so short-range-ordered liquid stays red.",
+    "red_transparency": 0.35
+  },
+  "liquid_clusters": {
+    "method": "OVITO ClusterAnalysisModifier on red Ag only",
+    "cutoff_A": 4.0
+  },
+  "color_roles": {
+    "black": "Ti3SiC2 skeleton",
+    "light_blue": "ordered low-motion FCC Ag, including intact early top surface",
+    "gray": "disordered/melting transition Ag; at 0 ps this is initial local disorder, not proof of melting",
+    "red_translucent": "melt pool/liquid Ag/spatter"
+  },
+  "input_frames": [
+    {
+      "model": "B",
+      "time_ps": 0,
+      "trajectory_frame": "/workspace/b-m3-reproduction/models/real_topology_dual_md/xrt_inspired_candidates/finer_review/B/atoms.data",
+      "lammps_timestep": null,
+      "q6_map": "/workspace/heat-pair-restart-20261215/ovito_analysis/melting_0_40ps_reference_style/q6_maps/00ps_B.npz",
+      "ttm_checkpoint": null,
+      "ttm_detached_id_count": 0
+    },
+    {
+      "model": "M3_star",
+      "time_ps": 0,
+      "trajectory_frame": "/workspace/b-m3-reproduction/models/real_topology_dual_md/equal_heat_input_100ps/matched_composition/M3_star/atoms.data",
+      "lammps_timestep": null,
+      "q6_map": "/workspace/heat-pair-restart-20261215/ovito_analysis/melting_0_40ps_reference_style/q6_maps/00ps_M3_star.npz",
+      "ttm_checkpoint": null,
+      "ttm_detached_id_count": 0
+    },
+    {
+      "model": "B",
+      "time_ps": 5,
+      "trajectory_frame": "/workspace/heat-pair-restart-20261215/B/frame_010000.dump.gz",
+      "lammps_timestep": 25000,
+      "q6_map": "/workspace/heat-pair-restart-20261215/ovito_analysis/melting_0_40ps_reference_style/q6_maps/05ps_B.npz",
+      "ttm_checkpoint": "/workspace/heat-pair-restart-20261215/B/checkpoint_010000.npz",
+      "ttm_detached_id_count": 0
+    },
+    {
+      "model": "M3_star",
+      "time_ps": 5,
+      "trajectory_frame": "/workspace/heat-pair-restart-20261215/M3_star/frame_010000.dump.gz",
+      "lammps_timestep": 15000,
+      "q6_map": "/workspace/heat-pair-restart-20261215/ovito_analysis/melting_0_40ps_reference_style/q6_maps/05ps_M3_star.npz",
+      "ttm_checkpoint": "/workspace/heat-pair-restart-20261215/M3_star/checkpoint_010000.npz",
+      "ttm_detached_id_count": 0
+    },
+    {
+      "model": "B",
+      "time_ps": 10,
+      "trajectory_frame": "/workspace/heat-pair-restart-20261215/B/frame_020000.dump.gz",
+      "lammps_timestep": 35000,
+      "q6_map": "/workspace/heat-pair-restart-20261215/ovito_analysis/melting_0_40ps_reference_style/q6_maps/10ps_B.npz",
+      "ttm_checkpoint": "/workspace/heat-pair-restart-20261215/B/checkpoint_020000.npz",
+      "ttm_detached_id_count": 0
+    },
+    {
+      "model": "M3_star",
+      "time_ps": 10,
+      "trajectory_frame": "/workspace/heat-pair-restart-20261215/M3_star/frame_020000.dump.gz",
+      "lammps_timestep": 25000,
+      "q6_map": "/workspace/heat-pair-restart-20261215/ovito_analysis/melting_0_40ps_reference_style/q6_maps/10ps_M3_star.npz",
+      "ttm_checkpoint": "/workspace/heat-pair-restart-20261215/M3_star/checkpoint_020000.npz",
+      "ttm_detached_id_count": 0
+    },
+    {
+      "model": "B",
+      "time_ps": 15,
+      "trajectory_frame": "/workspace/heat-pair-restart-20261215/B/frame_030000.dump.gz",
+      "lammps_timestep": 45000,
+      "q6_map": "/workspace/heat-pair-restart-20261215/ovito_analysis/melting_0_40ps_reference_style/q6_maps/15ps_B.npz",
+      "ttm_checkpoint": "/workspace/heat-pair-restart-20261215/B/checkpoint_030000.npz",
+      "ttm_detached_id_count": 0
+    },
+    {
+      "model": "M3_star",
+      "time_ps": 15,
+      "trajectory_frame": "/workspace/heat-pair-restart-20261215/M3_star/frame_030000.dump.gz",
+      "lammps_timestep": 35000,
+      "q6_map": "/workspace/heat-pair-restart-20261215/ovito_analysis/melting_0_40ps_reference_style/q6_maps/15ps_M3_star.npz",
+      "ttm_checkpoint": "/workspace/heat-pair-restart-20261215/M3_star/checkpoint_030000.npz",
+      "ttm_detached_id_count": 0
+    }
+  ],
+  "audit_gate": {
+    "curves_match": true,
+    "no_mobile_top_surface_blue": true,
+    "no_fixed_base_red": true,
+    "red_share_non_decreasing_with_msd": true,
+    "pass": true
+  }
+}
