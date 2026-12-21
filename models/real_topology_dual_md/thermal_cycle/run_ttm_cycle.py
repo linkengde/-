@@ -205,6 +205,7 @@ def snapshot_metrics(s, phase, lmp, sink_fix_e, energy_residual):
         "Ag_T_newton_mean_K": float(np.mean(tl.ravel()[s["active"]])),
         "Ag_T_source_weighted_K": source_temp,
         "Ag_T_source_1ps_mean_K": float(np.mean(s["window"])) if s["window"] else source_temp,
+        "Ag_T_source_1ps_mean_valid": bool(s["window"].maxlen and len(s["window"]) == s["window"].maxlen),
         "Ti3SiC2_T_local_K": "", "Te_mean_K": float(np.mean(te)), "Te_max_K": float(np.max(te)),
         "Ag_melt_fraction_est": "", "Ag_mean_migration_A": float(np.mean(distance)),
         "Ag_rms_migration_A": float(np.sqrt(np.mean(distance * distance))),
@@ -304,7 +305,7 @@ def run(args):
 
         metrics_file = args.outdir / "metrics.csv"
         columns = ["step", "time_ps", "phase", "Ag_T_newton_mean_K", "Ag_T_source_weighted_K",
-                   "Ag_T_source_1ps_mean_K", "Ti3SiC2_T_local_K", "Te_mean_K", "Te_max_K",
+                   "Ag_T_source_1ps_mean_K", "Ag_T_source_1ps_mean_valid", "Ti3SiC2_T_local_K", "Te_mean_K", "Te_max_K",
                    "Ag_melt_fraction_est", "Ag_mean_migration_A", "Ag_rms_migration_A", "Ag_max_migration_A",
                    "spatter_atom_count_screen", "skeleton_retained_fraction", "skeleton_max_displacement_A",
                    "source_input_total_eV", "sink_langevin_total_eV", "sink_langevin_tally_raw_eV",
