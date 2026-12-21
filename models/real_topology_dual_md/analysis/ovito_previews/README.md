@@ -1,6 +1,6 @@
 # OVITO previews of B and M3*
 
-Rendered from the released, unheated `atoms.data` files with OVITO Basic 3.18.0. The Ti/Si/C atoms are shown in blue as the Ti₃SiC₂ skeleton; Ag is orange.
+Rendered from the released, unheated `atoms.data` files with OVITO Basic 3.18.0. The Ti/Si/C atoms are shown in black as the Ti₃SiC₂ skeleton; Ag is light blue.
 
 ## Side-by-side comparison
 
