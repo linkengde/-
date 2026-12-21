@@ -31,5 +31,7 @@
 
 - `joint_melting_0_30ps_nano_micro_rows.png`：总图
 - `joint_melting_0_30ps_nano_micro_rows.pdf`：PDF 版总图
+- `joint_melting_0_30ps_nano_micro_rows_clear.png`：高清三维总图，纳米在上排、微米在下排
+- `joint_melting_0_30ps_nano_micro_rows_clear.pdf`：高清三维总图 PDF 版
 - `joint_melting_classification.csv`：每个时间点的分类数量和结构指标
 - `method.json`：OVITO 版本及判据参数
