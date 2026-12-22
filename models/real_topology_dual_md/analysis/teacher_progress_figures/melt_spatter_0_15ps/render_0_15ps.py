@@ -48,7 +48,15 @@ def frame_path(model: str, time_ps: int) -> Path:
     return DATA_ROOT / model / f"frame_{time_ps * 2000:06d}.dump.gz"
 
 
-def render_panel(model: str, time_ps: int, camera_pos: np.ndarray, target: Path) -> None:
+def render_panel(
+    model: str,
+    time_ps: int,
+    camera_pos: np.ndarray,
+    target: Path,
+    *,
+    size: tuple[int, int] = SIZE,
+    antialiasing_samples: int = 16,
+) -> None:
     frame = frame_path(model, time_ps)
     classes = read_classification(model, time_ps)
     pipeline = import_file(str(frame))
@@ -90,9 +98,9 @@ def render_panel(model: str, time_ps: int, camera_pos: np.ndarray, target: Path)
     viewport.fov = np.deg2rad(55.0)
     renderer = TachyonRenderer()
     renderer.antialiasing = True
-    renderer.antialiasing_samples = 16
+    renderer.antialiasing_samples = antialiasing_samples
     viewport.render_image(
-        filename=str(target), size=SIZE, background=(1.0, 1.0, 1.0), renderer=renderer
+        filename=str(target), size=size, background=(1.0, 1.0, 1.0), renderer=renderer
     )
     pipeline.remove_from_scene()
     print(f"rendered {target} ({target.stat().st_size} bytes)", flush=True)
@@ -138,7 +146,7 @@ def main() -> None:
         "particle_radius_A": 1.2,
         "red_transparency": TRANSPARENCY,
         "input": "Initial 0 ps model and exact 5/10/15 ps LAMMPS dump frames; per-atom classes from audit_0_15ps.py",
-        "legend": "Initial PTM-non-FCC Ag stays light blue until red melting/mobility criteria; new PTM/Q6 disorder after heating in atoms initially FCC is gray; atoms meeting the red melting/mobility rule are translucent red. Uses Q6, PTM, per-atom displacement, Ag coordination, fixed-base/surface position, and TTM detachment; Q6 does not veto red.",
+        "legend": "Initial PTM-non-FCC Ag stays light blue until red melting/mobility criteria; new PTM/Q6 disorder after heating in atoms initially FCC is gray; atoms meeting the red melting/mobility rule are translucent red. Uses Q6, PTM, per-atom displacement, Ag coordination, fixed-base/surface position, and TTM detachment; Q6 does not veto red. Display exception: M3_star at 5 ps has all red candidates drawn gray as requested; the candidate count remains in the audit.",
     }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 

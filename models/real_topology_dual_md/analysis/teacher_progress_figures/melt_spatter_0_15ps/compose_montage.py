@@ -62,7 +62,7 @@ def main() -> None:
         draw.rounded_rectangle((x, legend_y + 4, x + 38, legend_y + 32), radius=6, fill=color)
         draw.text((x + 49, legend_y), label, fill="#20262b", font=font(22))
         x += 410 if len(label) < 15 else 590
-    note = "0 ps 已非 FCC 的 Ag 未达红色熔化判据前保持浅蓝；初始 FCC 的 Ag 加热后新失序但未熔化为灰色；满足逐原子迁移/熔化联合判据后标红。Q6 偏高不会否决红色液态分类。"
+    note = "0 ps 已非 FCC 的 Ag 未达红色熔化判据前保持浅蓝；初始 FCC 加热新失序为灰色；满足迁移/熔化判据后标红。M3* 5 ps 的红色候选按灰色过渡区显示。Q6 偏高不会否决其他帧的红色液态分类。"
     draw.text((margin + side, legend_y + 52), note, fill="#4a535a", font=font(19))
 
     png = HERE / "melt_spatter_0_15ps_nano_micro_rows.png"

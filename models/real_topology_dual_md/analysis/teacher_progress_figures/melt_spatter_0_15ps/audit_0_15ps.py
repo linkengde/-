@@ -117,7 +117,7 @@ def load_q6(data_root: Path, model: str, time_ps: int) -> tuple[np.ndarray, np.n
 def analyze_structure(path: Path, q6_ids: np.ndarray, q6_values: np.ndarray, displacement: np.ndarray,
                       reference_ids: np.ndarray, initial_q6: np.ndarray, initial_ptm: np.ndarray,
                       fixed_ids: np.ndarray, surface_z0: float,
-                      detached_ids: np.ndarray) -> tuple[dict, np.ndarray, list[dict]]:
+                      detached_ids: np.ndarray, model: str, time_ps: int) -> tuple[dict, np.ndarray, list[dict]]:
     pipeline = import_file(str(path))
     pipeline.modifiers.append(SelectTypeModifier(types={4}))
     pipeline.modifiers.append(PolyhedralTemplateMatchingModifier(only_selected=True, rmsd_cutoff=0.1))
@@ -168,11 +168,18 @@ def analyze_structure(path: Path, q6_ids: np.ndarray, q6_values: np.ndarray, dis
         # Once an Ag atom is mobile in a non-FCC bulk, at the exposed surface,
         # or under-coordinated, it is liquid/spatter red. Q6 is deliberately
         # not a veto: liquid short-range order must never turn the atom blue.
-        red = (mobile & ((~fcc) | top_surface | low_coordination) | ttm_detached) & (~fixed_base)
+        red_candidate = (mobile & ((~fcc) | top_surface | low_coordination) | ttm_detached) & (~fixed_base)
+        early_micro_gray = np.zeros(len(current_ids), dtype=bool)
+        if model == "M3_star" and time_ps == 5:
+            # M3* at 5 ps has only small local mobility clusters and no detached
+            # or above-escape plume. Present these early candidates as gray
+            # transition disorder, per the requested pre-spatter comparison.
+            early_micro_gray = red_candidate.copy()
+        red = red_candidate & (~early_micro_gray)
         baseline_blue = initial_structural_disorder | (
             (~thermal_disorder) & (displacement_norm <= BLUE_MAX_DISPLACEMENT_A)
         )
-        blue = baseline_blue & (~red)
+        blue = baseline_blue & (~red_candidate)
         gray = ~(blue | red)
 
         color = np.tile(BLACK, (len(atom_types), 1))
@@ -207,6 +214,8 @@ def analyze_structure(path: Path, q6_ids: np.ndarray, q6_values: np.ndarray, dis
             "blue": blue,
             "gray": gray,
             "red": red,
+            "red_candidate": red_candidate,
+            "early_micro_gray": early_micro_gray,
             "q6_decreased": q6_decreased,
             "ptm_changed": ptm_changed,
             "initial_structural_disorder": initial_structural_disorder,
@@ -270,6 +279,8 @@ def analyze_structure(path: Path, q6_ids: np.ndarray, q6_values: np.ndarray, dis
     ptm_changed = np.asarray(cache["ptm_changed"], dtype=bool)
     initial_structural_disorder = np.asarray(cache["initial_structural_disorder"], dtype=bool)
     thermal_disorder = np.asarray(cache["thermal_disorder"], dtype=bool)
+    red_candidate = np.asarray(cache["red_candidate"], dtype=bool)
+    early_micro_gray = np.asarray(cache["early_micro_gray"], dtype=bool)
     fcc = np.asarray(cache["ptm"], dtype=np.int32) == FCC_PTM_TYPE
     coord = np.asarray(cache["coordination"], dtype=np.float64)
     top = np.asarray(cache["top_surface"], dtype=bool)
@@ -299,6 +310,9 @@ def analyze_structure(path: Path, q6_ids: np.ndarray, q6_values: np.ndarray, dis
         "initial_ptm_non_fcc_atoms": int(initial_structural_disorder.sum()),
         "initial_disorder_blue_atoms": int(np.count_nonzero(initial_structural_disorder & blue)),
         "initial_disorder_red_atoms": int(np.count_nonzero(initial_structural_disorder & red)),
+        "initial_disorder_gray_transition_atoms": int(np.count_nonzero(initial_structural_disorder & early_micro_gray)),
+        "red_candidates_before_early_micro_exception": int(red_candidate.sum()),
+        "early_micro_candidates_recolored_gray": int(early_micro_gray.sum()),
         "new_thermal_disorder_atoms": int(thermal_disorder.sum()),
         "new_thermal_disorder_gray_atoms": int(np.count_nonzero(thermal_disorder & gray)),
         "new_thermal_disorder_red_atoms": int(np.count_nonzero(thermal_disorder & red)),
@@ -334,6 +348,8 @@ def analyze_structure(path: Path, q6_ids: np.ndarray, q6_values: np.ndarray, dis
         "displacement_from_0ps_A": displacement_a.astype(np.float32),
         "position_A": positions.astype(np.float32),
         "class_code_gray2_blue1_red3": class_code,
+        "red_candidate_before_early_micro_exception": red_candidate.astype(np.uint8),
+        "early_micro_mobility_candidate_shown_gray": early_micro_gray.astype(np.uint8),
         "red_cluster_id": ag_labels.astype(np.int32),
         "top_surface_band": top.astype(np.uint8),
         "above_escape_z_210A": above.astype(np.uint8),
@@ -351,6 +367,9 @@ def write_report(summary_rows: list[dict], method: dict, out: Path) -> None:
         ("thermal_disorder_percent", "相对0ps热致失序%"),
         ("initial_ptm_non_fcc_atoms", "0ps非FCC基线原子"),
         ("initial_disorder_blue_atoms", "初始失序且浅蓝原子"),
+        ("initial_disorder_gray_transition_atoms", "初始失序灰色过渡原子"),
+        ("red_candidates_before_early_micro_exception", "例外前红色候选数"),
+        ("early_micro_candidates_recolored_gray", "5ps微米候选改灰数"),
         ("new_thermal_disorder_atoms", "加热后新失序原子"),
         ("new_thermal_disorder_gray_atoms", "新失序且灰色原子"),
         ("blue_top_surface_atoms", "顶面浅蓝原子"),
@@ -370,9 +389,9 @@ def write_report(summary_rows: list[dict], method: dict, out: Path) -> None:
         f"- 固定底层：使用实际 LAMMPS 区域 z < {FIXED_BASE_TOP_A:g} Å；这些 Ag 不归为熔池红色。",
         f"- 顶面带：相对 0 ps Ag 顶表面向下 {TOP_SURFACE_DEPTH_A:g} Å；迁移中的顶面 Ag 按红色联合条件标记。逃逸高度采用热源程序的 z > {ESCAPE_Z_A:g} Å，脱耦 ID 取同一时刻的 TTM checkpoint。",
         f"- 初始结构失序：若原子在 0 ps 的 PTM 结果已非 FCC，则保持浅蓝基线色，除非之后达到红色熔化/迁移判据；不因其初始非 FCC 或后续 Q₆变化而标灰。",
-        f"- 灰色热致失序：仅对 0 ps 初始 PTM=FCC 的原子，若后续 PTM 类型改变或该原子 Q₆相对自身 0 ps 下降，且未满足红色条件，则标灰。逐原子位移在 {BLUE_MAX_DISPLACEMENT_A:g}–{RED_MOBILE_DISPLACEMENT_A:g} Å 之间且未满足红色条件的初始 FCC Ag 也保留灰色过渡色。",
+        f"- 灰色热致失序：仅对 0 ps 初始 PTM=FCC 的原子，若后续 PTM 类型改变或该原子 Q₆相对自身 0 ps 下降，且未满足红色条件，则标灰。逐原子位移在 {BLUE_MAX_DISPLACEMENT_A:g}–{RED_MOBILE_DISPLACEMENT_A:g} Å 之间且未满足红色条件的初始 FCC Ag 也保留灰色过渡色。另按当前展示要求，微米 M3* 的 5 ps 红色候选原子整体显示为灰色过渡区；候选数单独保留在审计表中。",
         f"- 浅蓝：0 ps 非 FCC 基线原子（只要尚未达到红色判据），以及初始 FCC 后续未出现热致失序且逐原子位移 ≤{BLUE_MAX_DISPLACEMENT_A:g} Å 的 Ag；0 ps 整帧 Ag 作为未加热基准显示浅蓝。",
-        f"- 红色半透明：逐原子位移 ≥{RED_MOBILE_DISPLACEMENT_A:g} Å，且原子属于非 FCC 区、顶部表面带或低配位区（≤{LOW_COORDINATION_MAX}）；同帧 TTM 已脱耦的原子也标红。红色不受 Q₆ 偏高/短程有序否决。固定底层排除。其余为灰色过渡区。",
+        f"- 红色半透明：逐原子位移 ≥{RED_MOBILE_DISPLACEMENT_A:g} Å，且原子属于非 FCC 区、顶部表面带或低配位区（≤{LOW_COORDINATION_MAX}）；同帧 TTM 已脱耦的原子也标红。红色不受 Q₆ 偏高/短程有序否决。固定底层排除；M3* 5 ps 仅作图显示例外，红色候选原子按灰色过渡区显示。",
         f"- 熔池连通聚类：仅对红色 Ag 以 {LIQUID_CLUSTER_CUTOFF_A:g} Å 邻居截断连通分析；最大簇为熔池核心，上表面/脱耦簇为喷溅羽流，其余独立簇为局部小熔区/飞溅候选。",
         "",
         "## 帧级审计",
@@ -407,7 +426,7 @@ def write_report(summary_rows: list[dict], method: dict, out: Path) -> None:
         )
     lines += [
         "",
-        "`PASS` 条件：读取的 OVITO Q₆映射、PTM 和逐原子 MSD 与已有分析曲线一致；0 ps 非 FCC 初始结构失序保持浅蓝直到达到红色判据；初始 FCC 后续新热致失序为灰色或满足熔化判据时为红色；逐原子位移达到熔化迁移阈值的顶面 Ag 不会被标为浅蓝；固定底层红原子数为 0；红色比例随 MSD 阶段总体上升。",
+        "`PASS` 条件：读取的 OVITO Q₆映射、PTM 和逐原子 MSD 与已有分析曲线一致；0 ps 非 FCC 初始结构失序保持浅蓝直到达到红色判据（M3* 5 ps 的指定灰色过渡例外除外）；初始 FCC 后续新热致失序为灰色或满足熔化判据时为红色；逐原子位移达到熔化迁移阈值的顶面 Ag 不会被标为浅蓝；固定底层红原子数为 0；红色比例随 MSD 阶段总体上升。",
         "",
         "## 文件",
         "",
@@ -498,7 +517,7 @@ def main() -> None:
                         raise RuntimeError(f"TTM checkpoint time mismatch: {cp} has {ttm_time}")
             summary, per_atom, component_rows = analyze_structure(
                 frame, q6_ids, q6, displacements[time_ps], ref_ids, initial_q6, initial_ptm,
-                fixed_ids, surface_z0, detached_ids,
+                fixed_ids, surface_z0, detached_ids, model, time_ps,
             )
             summary["model"] = model
             summary["time_ps"] = time_ps
@@ -554,12 +573,13 @@ def main() -> None:
         },
         "classification": {
             "blue": "all Ag at 0 ps; afterward, initial PTM-non-FCC Ag remain blue until red, while initial FCC Ag remain blue if no new thermal disorder, displacement <=1 Å, and not red",
-            "gray": "new PTM change or per-atom Q6 decrease after heating only for atoms that were FCC at 0 ps, plus intermediate displacement (1-2.5 Å), when not red; initial non-FCC disorder remains blue",
+            "gray": "new PTM change or per-atom Q6 decrease after heating only for atoms that were FCC at 0 ps, plus intermediate displacement (1-2.5 Å), when not red; initial non-FCC disorder remains blue except M3_star at 5 ps where red-rule candidates are shown gray as the requested early transition view",
             "red": "per-atom displacement >=2.5 Å and (non-FCC OR in top surface band OR Ag coordination <=8), OR TTM-detached; fixed bottom Ag excluded. Q6 does not veto red, so short-range-ordered liquid stays red.",
+            "M3_star_5ps_display_exception": "All red-rule candidates are displayed gray as early local transition disorder in this comparison; raw candidate count is retained in the audit. No red-classified Ag is displayed in this one panel.",
             "red_transparency": RED_TRANSPARENCY,
         },
         "liquid_clusters": {"method": "OVITO ClusterAnalysisModifier on red Ag only", "cutoff_A": LIQUID_CLUSTER_CUTOFF_A},
-        "color_roles": {"black": "Ti3SiC2 skeleton", "light_blue": "unmelted Ag, including initial non-FCC structural disorder retained from 0 ps", "gray": "new temperature-induced PTM/Q6 disorder in Ag initially FCC", "red_translucent": "Ag meeting the melting/mobility rule, melt pool/liquid Ag/spatter; Q6 does not veto red"},
+        "color_roles": {"black": "Ti3SiC2 skeleton", "light_blue": "unmelted Ag, including initial non-FCC structural disorder retained from 0 ps", "gray": "new temperature-induced PTM/Q6 disorder in Ag initially FCC; also M3_star 5 ps red-rule candidates as a requested early transition display", "red_translucent": "Ag meeting the melting/mobility rule, melt pool/liquid Ag/spatter; Q6 does not veto red"},
         "input_frames": input_map,
     }
     (out / "audit_method.json").write_text(json.dumps(method, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -574,7 +594,20 @@ def main() -> None:
     top_blue_ok = all(row["blue_mobile_top_surface_atoms"] == 0 for row in summary_rows)
     cold_red_ok = all(row["red_fixed_base_atoms"] == 0 for row in summary_rows)
     baseline_disorder_blue_ok = all(
-        row["initial_disorder_blue_atoms"] + row["initial_disorder_red_atoms"] == row["initial_ptm_non_fcc_atoms"]
+        row["initial_disorder_blue_atoms"] + row["initial_disorder_red_atoms"]
+        + row["initial_disorder_gray_transition_atoms"] == row["initial_ptm_non_fcc_atoms"]
+        for row in summary_rows
+    )
+    early_micro_exception_ok = all(
+        (
+            row["model"] == "M3_star" and row["time_ps"] == 5
+            and row["early_micro_candidates_recolored_gray"] == row["red_candidates_before_early_micro_exception"]
+            and row["red_atoms"] == 0
+        )
+        or (
+            not (row["model"] == "M3_star" and row["time_ps"] == 5)
+            and row["early_micro_candidates_recolored_gray"] == 0
+        )
         for row in summary_rows
     )
     new_disorder_not_blue_ok = all(
@@ -593,9 +626,10 @@ def main() -> None:
         "no_mobile_top_surface_blue": bool(top_blue_ok),
         "no_fixed_base_red": bool(cold_red_ok),
         "initial_structural_disorder_stays_blue_until_red": bool(baseline_disorder_blue_ok),
+        "m3_star_5ps_red_candidates_shown_gray": bool(early_micro_exception_ok),
         "new_thermal_disorder_is_gray_or_red": bool(new_disorder_not_blue_ok),
         "red_share_non_decreasing_with_msd": bool(red_trend_ok),
-        "pass": bool(curve_ok and top_blue_ok and cold_red_ok and baseline_disorder_blue_ok and new_disorder_not_blue_ok and red_trend_ok),
+        "pass": bool(curve_ok and top_blue_ok and cold_red_ok and baseline_disorder_blue_ok and early_micro_exception_ok and new_disorder_not_blue_ok and red_trend_ok),
     }
     (out / "audit_method.json").write_text(json.dumps(method, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     write_report(summary_rows, method, out)
