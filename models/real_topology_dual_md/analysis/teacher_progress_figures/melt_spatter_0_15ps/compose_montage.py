@@ -56,7 +56,7 @@ def main() -> None:
     canvas = Image.new("RGB", (width, height), "white")
     draw = ImageDraw.Draw(canvas)
 
-    title = "Ag–Ti3SiC2 熔化与早期喷溅（0–15 ps）"
+    title = "Ag–Ti3SiC2 0–15 ps 形貌对照"
     box = draw.textbbox((0, 0), title, font=font(76, True))
     draw.text(((width - (box[2] - box[0])) / 2, 12), title, fill="#111820", font=font(76, True))
 
