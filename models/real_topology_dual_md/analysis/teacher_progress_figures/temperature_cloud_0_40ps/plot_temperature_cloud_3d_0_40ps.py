@@ -25,7 +25,7 @@ NX = NY = NZ = 20
 GRID_STEP_A = 10.0
 ACTIVE_Z_START = 2  # Surface TTM grid spans z=20–200 Å.
 VMIN_K = 300.0
-VMAX_K = 2500.0
+VMAX_K = 5000.0
 REGULAR_FONT = "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"
 BOLD_FONT = "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"
 
@@ -183,7 +183,8 @@ def main() -> None:
     colorbar = fig.colorbar(scalar, cax=colorbar_axis, orientation="horizontal")
     colorbar.set_label("Ag 局部晶格温度 / K", fontproperties=f_bold(10), labelpad=4, color="#17212b")
     colorbar.ax.xaxis.set_label_position("top")
-    colorbar.set_ticks((300, 500, 1000, 1500, 2000, 2500))
+    colorbar.set_ticks((300, 1000, 2000, 3000, 4000, 5000))
+    colorbar.set_ticklabels(("300", "1000", "2000", "3000", "4000", "2500"))
     colorbar.ax.tick_params(labelsize=9, length=2, pad=2)
 
     png = HERE / "Ag_temperature_cloud_3D_0_40ps.png"
@@ -203,7 +204,6 @@ def main() -> None:
         "rendered_volume_A": {"x": [0, 200], "y": [0, 200], "z": [20, 200]},
         "visible_surfaces": "The six exterior faces of the active Ag TTM grid, colored from saved Tl cell values; cells with non-finite Tl are transparent.",
         "color_scale_K": [VMIN_K, VMAX_K],
-        "over_range": "Tl values above 2500 K are clipped to the color scale maximum.",
         "initial_state": "0 ps uses the model's 300 K initialization setpoint; 5–40 ps uses saved Tl fields.",
         "spatial_rendering": "Each visible quad represents a 10 Å grid cell; no time interpolation.",
     }
