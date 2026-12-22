@@ -40,7 +40,6 @@ ESCAPE_Z_A = 210.0
 Q6_CUTOFF_A = 3.5
 CN_CUTOFF_A = 3.5
 FCC_PTM_TYPE = 1
-FCC_BASELINE_QUANTILE = 0.10
 BLUE_MAX_DISPLACEMENT_A = 1.0
 RED_MOBILE_DISPLACEMENT_A = 2.5
 LOW_COORDINATION_MAX = 8
@@ -117,8 +116,9 @@ def load_q6(data_root: Path, model: str, time_ps: int) -> tuple[np.ndarray, np.n
 
 
 def analyze_structure(path: Path, q6_ids: np.ndarray, q6_values: np.ndarray, displacement: np.ndarray,
-                      reference_ids: np.ndarray, q6_cutoff: float, fixed_ids: np.ndarray,
-                      surface_z0: float, detached_ids: np.ndarray) -> tuple[dict, np.ndarray, list[dict]]:
+                      reference_ids: np.ndarray, initial_q6: np.ndarray, initial_ptm: np.ndarray,
+                      fixed_ids: np.ndarray, surface_z0: float,
+                      detached_ids: np.ndarray) -> tuple[dict, np.ndarray, list[dict]]:
     pipeline = import_file(str(path))
     pipeline.modifiers.append(SelectTypeModifier(types={4}))
     pipeline.modifiers.append(SteinhardtParametersModifier(
@@ -148,8 +148,10 @@ def analyze_structure(path: Path, q6_ids: np.ndarray, q6_values: np.ndarray, dis
         if np.any(qidx >= len(q6_ids)) or not np.array_equal(q6_ids[qidx], current_ids):
             raise RuntimeError(f"Q6 IDs do not match the trajectory frame: {path}")
         q6 = q6_values[qidx]
+        baseline_q6 = np.asarray(initial_q6, dtype=np.float64)
         ptm_all = np.asarray(data.particles["Structure Type"], dtype=np.int32)
         ptm = ptm_all[sorted_indices]
+        baseline_ptm = np.asarray(initial_ptm, dtype=np.int32)
         qprop = data.particles["Steinhardt"]
         q6_computed = np.asarray(qprop, dtype=np.float64)[sorted_indices, qprop.component_names.index("q6")]
         coordination = np.asarray(data.particles["Coordination"], dtype=np.float64)[sorted_indices]
@@ -162,15 +164,16 @@ def analyze_structure(path: Path, q6_ids: np.ndarray, q6_values: np.ndarray, dis
         above_surface = current_pos[:, 2] > ESCAPE_Z_A
         ttm_detached = np.isin(current_ids, detached_ids)
 
-        # Data-derived order boundary: lower tenth percentile of initial PTM-FCC Ag Q6.
-        ordered_fcc = fcc & (q6 >= q6_cutoff) & (coordination >= 9)
-        blue = ordered_fcc & (displacement_norm <= BLUE_MAX_DISPLACEMENT_A)
+        q6_decreased = q6 < baseline_q6
+        ptm_changed = ptm != baseline_ptm
+        thermal_disorder = q6_decreased | ptm_changed
         mobile = displacement_norm >= RED_MOBILE_DISPLACEMENT_A
         low_coordination = coordination <= LOW_COORDINATION_MAX
         # Once an Ag atom is mobile in a non-FCC bulk, at the exposed surface,
         # or under-coordinated, it is liquid/spatter red. Q6 is deliberately
         # not a veto: liquid short-range order must never turn the atom blue.
         red = (mobile & ((~fcc) | top_surface | low_coordination) | ttm_detached) & (~fixed_base)
+        blue = (~thermal_disorder) & (displacement_norm <= BLUE_MAX_DISPLACEMENT_A) & (~red)
         gray = ~(blue | red)
 
         color = np.tile(BLACK, (len(atom_types), 1))
@@ -193,8 +196,10 @@ def analyze_structure(path: Path, q6_ids: np.ndarray, q6_values: np.ndarray, dis
             "ids": current_ids,
             "positions": current_pos,
             "q6": q6,
+            "baseline_q6": baseline_q6,
             "q6_computed": q6_computed,
             "ptm": ptm,
+            "baseline_ptm": baseline_ptm,
             "coordination": coordination,
             "displacement": displacement_norm,
             "fixed_base": fixed_base,
@@ -204,6 +209,9 @@ def analyze_structure(path: Path, q6_ids: np.ndarray, q6_values: np.ndarray, dis
             "blue": blue,
             "gray": gray,
             "red": red,
+            "q6_decreased": q6_decreased,
+            "ptm_changed": ptm_changed,
+            "thermal_disorder": thermal_disorder,
             "class_code": class_code,
         })
 
@@ -259,6 +267,9 @@ def analyze_structure(path: Path, q6_ids: np.ndarray, q6_values: np.ndarray, dis
     pct = lambda mask: float(np.mean(mask) * 100.0)
     ag_q6 = np.asarray(cache["q6"], dtype=np.float64)
     displacement_a = np.asarray(cache["displacement"], dtype=np.float64)
+    q6_decreased = np.asarray(cache["q6_decreased"], dtype=bool)
+    ptm_changed = np.asarray(cache["ptm_changed"], dtype=bool)
+    thermal_disorder = np.asarray(cache["thermal_disorder"], dtype=bool)
     fcc = np.asarray(cache["ptm"], dtype=np.int32) == FCC_PTM_TYPE
     coord = np.asarray(cache["coordination"], dtype=np.float64)
     top = np.asarray(cache["top_surface"], dtype=bool)
@@ -282,8 +293,10 @@ def analyze_structure(path: Path, q6_ids: np.ndarray, q6_values: np.ndarray, dis
         "blue_percent": pct(blue),
         "gray_percent": pct(gray),
         "red_percent": pct(red),
+        "q6_decreased_percent": pct(q6_decreased),
+        "ptm_changed_percent": pct(ptm_changed),
+        "thermal_disorder_percent": pct(thermal_disorder),
         "mean_q6": mean_q6,
-        "q6_cutoff_from_initial_fcc_p10": float(q6_cutoff),
         "ptm_fcc_percent": ptm_fcc_percent,
         "ag_msd_A2_unwrapped_per_atom": ag_msd,
         "displacement_ge_2p5A_percent": pct(displacement_a >= RED_MOBILE_DISPLACEMENT_A),
@@ -305,7 +318,11 @@ def analyze_structure(path: Path, q6_ids: np.ndarray, q6_values: np.ndarray, dis
     per_atom = {
         "particle_ids": ids.astype(np.int64),
         "q6": ag_q6.astype(np.float32),
+        "q6_0ps_baseline": np.asarray(cache["baseline_q6"], dtype=np.float32),
         "ptm_structure_type": np.asarray(cache["ptm"], dtype=np.uint8),
+        "ptm_structure_type_0ps_baseline": np.asarray(cache["baseline_ptm"], dtype=np.uint8),
+        "q6_decreased_from_0ps": q6_decreased.astype(np.uint8),
+        "ptm_changed_from_0ps": ptm_changed.astype(np.uint8),
         "coordination_ag_neighbors_3p5A": coord.astype(np.uint8),
         "displacement_from_0ps_A": displacement_a.astype(np.float32),
         "position_A": positions.astype(np.float32),
@@ -324,6 +341,7 @@ def write_report(summary_rows: list[dict], method: dict, out: Path) -> None:
         ("model", "模型"), ("time_ps", "时间"), ("mean_q6", "平均Q₆"),
         ("ptm_fcc_percent", "PTM-FCC%"), ("ag_msd_A2_unwrapped_per_atom", "逐原子MSD Å²"),
         ("blue_percent", "浅蓝%"), ("gray_percent", "灰色%"), ("red_percent", "红色%"),
+        ("thermal_disorder_percent", "相对0ps热致失序%"),
         ("blue_top_surface_atoms", "顶面浅蓝原子"),
         ("blue_mobile_top_surface_atoms", "移动顶面浅蓝原子"),
         ("red_fixed_base_atoms", "固定底层红原子"),
@@ -336,11 +354,12 @@ def write_report(summary_rows: list[dict], method: dict, out: Path) -> None:
         "",
         "## 阈值依据",
         "",
-        f"- Q₆有序分界：每个模型各自 0 ps 中 PTM-FCC Ag 的 Q₆ 第 10 百分位；本次模型值为 `{method['models']['B']['q6_cutoff_from_initial_fcc_p10']:.6f}`（B）和 `{method['models']['M3_star']['q6_cutoff_from_initial_fcc_p10']:.6f}`（M3*）。",
+        "- 不使用绝对 Q₆ 颜色门槛；逐原子比较当前帧与自身 0 ps 的 Q₆ 和 PTM 类型。",
         f"- Ag 配位数：Ag–Ag 邻居数，3.5 Å 截断；低配位定义为 ≤{LOW_COORDINATION_MAX}，相对 FCC 第一壳层约 12 个近邻。",
         f"- 固定底层：使用实际 LAMMPS 区域 z < {FIXED_BASE_TOP_A:g} Å；这些 Ag 不归为熔池红色。",
         f"- 顶面带：相对 0 ps Ag 顶表面向下 {TOP_SURFACE_DEPTH_A:g} Å；0–15 ps 顶面只有仍有序且逐原子位移很小的 Ag 才能着浅蓝，迁移中的顶面 Ag 按红色联合条件标记。逃逸高度采用热源程序的 z > {ESCAPE_Z_A:g} Å，脱耦 ID 取同一时刻的 TTM checkpoint。",
-        f"- 浅蓝：PTM-FCC、Q₆不低于上述基线分界、Ag 配位数 ≥9、逐原子位移 ≤{BLUE_MAX_DISPLACEMENT_A:g} Å。",
+        f"- 灰色热致失序：相对 0 ps 的 PTM 类型发生变化或该原子 Q₆下降；逐原子位移在 {BLUE_MAX_DISPLACEMENT_A:g}–{RED_MOBILE_DISPLACEMENT_A:g} Å 之间且未满足红色条件的 Ag 也保留灰色过渡色。初始非 FCC 状态本身不触发灰色。",
+        f"- 浅蓝：未满足红色/灰色条件且逐原子位移 ≤{BLUE_MAX_DISPLACEMENT_A:g} Å；0 ps 整帧 Ag 作为未加热基准显示浅蓝。",
         f"- 红色半透明：逐原子位移 ≥{RED_MOBILE_DISPLACEMENT_A:g} Å，且原子属于非 FCC 区、顶部表面带或低配位区（≤{LOW_COORDINATION_MAX}）；同帧 TTM 已脱耦的原子也标红。红色不受 Q₆ 偏高/短程有序否决。固定底层排除。其余为灰色过渡区。",
         f"- 熔池连通聚类：仅对红色 Ag 以 {LIQUID_CLUSTER_CUTOFF_A:g} Å 邻居截断连通分析；最大簇为熔池核心，上表面/脱耦簇为喷溅羽流，其余独立簇为局部小熔区/飞溅候选。",
         "",
@@ -417,7 +436,6 @@ def main() -> None:
             raise RuntimeError(f"Initial Q6 IDs do not match {model}")
         init_ptm = np.asarray(initial.particles["Structure Type"], dtype=np.int32)[ag][order]
         init_fcc = init_ptm == FCC_PTM_TYPE
-        q6_cutoff = float(np.quantile(init_q6[init_fcc], FCC_BASELINE_QUANTILE))
         fixed_ids = ref_ids[ref_pos[:, 2] < FIXED_BASE_TOP_A]
         surface_z0 = float(np.max(ref_pos[:, 2]))
         displacement = unwrap_displacements(data_root, model, ref_ids, ref_pos, offset)
@@ -427,10 +445,9 @@ def main() -> None:
             "initial_ptm_fcc_percent": float(np.mean(init_fcc) * 100.0),
             "initial_surface_z_A": surface_z0,
             "fixed_base_ag_atoms": int(len(fixed_ids)),
-            "q6_cutoff_from_initial_fcc_p10": q6_cutoff,
             "lammps_step_offset": offset,
         }
-        displacement_by_model[model] = (ref_ids, ref_pos, fixed_ids, surface_z0, displacement)
+        displacement_by_model[model] = (ref_ids, ref_pos, init_q6, init_ptm, fixed_ids, surface_z0, displacement)
 
     curve_values = {}
     curve_path = data_root / "ovito_analysis/melting_and_sputtering_metrics.csv"
@@ -444,7 +461,7 @@ def main() -> None:
     input_map = []
     for time_ps in TIMES_PS:
         for model, initial_path in MODELS.items():
-            ref_ids, ref_pos, fixed_ids, surface_z0, displacements = displacement_by_model[model]
+            ref_ids, ref_pos, initial_q6, initial_ptm, fixed_ids, surface_z0, displacements = displacement_by_model[model]
             if time_ps == 0:
                 frame = initial_path
                 step = None
@@ -467,9 +484,8 @@ def main() -> None:
                     ttm_time = float(state["ttm_time_ps"])
                     if abs(ttm_time - time_ps) > 1e-8:
                         raise RuntimeError(f"TTM checkpoint time mismatch: {cp} has {ttm_time}")
-            q6_cutoff = baseline[model]["q6_cutoff_from_initial_fcc_p10"]
             summary, per_atom, component_rows = analyze_structure(
-                frame, q6_ids, q6, displacements[time_ps], ref_ids, q6_cutoff,
+                frame, q6_ids, q6, displacements[time_ps], ref_ids, initial_q6, initial_ptm,
                 fixed_ids, surface_z0, detached_ids,
             )
             summary["model"] = model
@@ -516,22 +532,22 @@ def main() -> None:
         "models": baseline,
         "trajectory_time_mapping": "0 ps uses the initial atoms.data; later exact snapshots use frame_{time_ps*2000}.dump.gz; actual LAMMPS timestep = lammps_step_offset + time_ps*2000; dt=0.0005 ps",
         "per_atom_displacement": "Unwrapped per atom by accumulating 1 ps frame-to-frame minimum-image x/y displacement from 0 ps; z is nonperiodic; not replaced by global MSD.",
-        "q6": {"source_cutoff_A": Q6_CUTOFF_A, "baseline_threshold": f"per-model {FCC_BASELINE_QUANTILE:.0%} quantile of 0 ps PTM-FCC Ag Q6"},
+        "q6": {"source_cutoff_A": Q6_CUTOFF_A, "color_rule": "per-atom comparison with its own 0 ps Q6; no absolute Q6 color threshold"},
         "coordination": {"source": "Ag-only neighbors", "cutoff_A": CN_CUTOFF_A, "low_coordination_max": LOW_COORDINATION_MAX, "ideal_fcc_reference": "12 neighbors in first shell"},
         "base_and_surface": {
             "fixed_ag_base": f"initial Ag z < {FIXED_BASE_TOP_A} Å from LAMMPS fixed-base region",
-            "top_surface_band": f"current z >= initial Ag surface z - {TOP_SURFACE_DEPTH_A} Å; early top-surface Ag can be blue only with small per-atom displacement and ordered structure; mobile top-surface Ag is red",
+            "top_surface_band": f"current z >= initial Ag surface z - {TOP_SURFACE_DEPTH_A} Å; early top-surface Ag can be blue only while low-motion and not thermally disordered; mobile top-surface Ag is red",
             "ttm_escape_z_A": ESCAPE_Z_A,
             "ttm_detachment_ids": "detached_atom_ids saved in matching TTM checkpoint; original detector requires z>210 Å, positive vz, and nearest Ag distance >8 Å",
         },
         "classification": {
-            "blue": "PTM FCC, Q6 >= initial-FCC p10, Ag coordination >=9, and per-atom displacement <=1 Å",
-            "gray": "all remaining Ag not in blue or red classes",
+            "blue": "0 ps initial Ag baseline; afterward, Ag with no PTM change and no per-atom Q6 decrease from its own 0 ps value, with displacement <=1 Å and not red",
+            "gray": "PTM changes from 0 ps OR per-atom Q6 decreases from 0 ps, plus intermediate displacement (1-2.5 Å), when not red; initial disorder alone is not gray",
             "red": "per-atom displacement >=2.5 Å and (non-FCC OR in top surface band OR Ag coordination <=8), OR TTM-detached; fixed bottom Ag excluded. Q6 does not veto red, so short-range-ordered liquid stays red.",
             "red_transparency": RED_TRANSPARENCY,
         },
         "liquid_clusters": {"method": "OVITO ClusterAnalysisModifier on red Ag only", "cutoff_A": LIQUID_CLUSTER_CUTOFF_A},
-        "color_roles": {"black": "Ti3SiC2 skeleton", "light_blue": "ordered low-motion FCC Ag, including intact early top surface", "gray": "disordered/melting transition Ag; at 0 ps this is initial local disorder, not proof of melting", "red_translucent": "melt pool/liquid Ag/spatter"},
+        "color_roles": {"black": "Ti3SiC2 skeleton", "light_blue": "unmelted Ag; all initial 0 ps Ag shown as baseline blue", "gray": "temperature-induced PTM/Q6 disorder and melting transition", "red_translucent": "mobile melt pool/liquid Ag/spatter; Q6 does not veto red"},
         "input_frames": input_map,
     }
     (out / "audit_method.json").write_text(json.dumps(method, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

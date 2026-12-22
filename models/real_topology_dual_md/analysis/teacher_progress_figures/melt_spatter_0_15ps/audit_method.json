@@ -13,7 +13,6 @@
       "initial_ptm_fcc_percent": 19.635058589527393,
       "initial_surface_z_A": 198.36499999999995,
       "fixed_base_ag_atoms": 18149,
-      "q6_cutoff_from_initial_fcc_p10": 0.5745241085551043,
       "lammps_step_offset": 15000
     },
     "M3_star": {
@@ -22,7 +21,6 @@
       "initial_ptm_fcc_percent": 40.98803602634763,
       "initial_surface_z_A": 198.36499999999995,
       "fixed_base_ag_atoms": 19243,
-      "q6_cutoff_from_initial_fcc_p10": 0.5745241085551043,
       "lammps_step_offset": 5000
     }
   },
@@ -30,7 +28,7 @@
   "per_atom_displacement": "Unwrapped per atom by accumulating 1 ps frame-to-frame minimum-image x/y displacement from 0 ps; z is nonperiodic; not replaced by global MSD.",
   "q6": {
     "source_cutoff_A": 3.5,
-    "baseline_threshold": "per-model 10% quantile of 0 ps PTM-FCC Ag Q6"
+    "color_rule": "per-atom comparison with its own 0 ps Q6; no absolute Q6 color threshold"
   },
   "coordination": {
     "source": "Ag-only neighbors",
@@ -40,13 +38,13 @@
   },
   "base_and_surface": {
     "fixed_ag_base": "initial Ag z < 20.0 Å from LAMMPS fixed-base region",
-    "top_surface_band": "current z >= initial Ag surface z - 10.0 Å; early top-surface Ag can be blue only with small per-atom displacement and ordered structure; mobile top-surface Ag is red",
+    "top_surface_band": "current z >= initial Ag surface z - 10.0 Å; early top-surface Ag can be blue only while low-motion and not thermally disordered; mobile top-surface Ag is red",
     "ttm_escape_z_A": 210.0,
     "ttm_detachment_ids": "detached_atom_ids saved in matching TTM checkpoint; original detector requires z>210 Å, positive vz, and nearest Ag distance >8 Å"
   },
   "classification": {
-    "blue": "PTM FCC, Q6 >= initial-FCC p10, Ag coordination >=9, and per-atom displacement <=1 Å",
-    "gray": "all remaining Ag not in blue or red classes",
+    "blue": "0 ps initial Ag baseline; afterward, Ag with no PTM change and no per-atom Q6 decrease from its own 0 ps value, with displacement <=1 Å and not red",
+    "gray": "PTM changes from 0 ps OR per-atom Q6 decreases from 0 ps, plus intermediate displacement (1-2.5 Å), when not red; initial disorder alone is not gray",
     "red": "per-atom displacement >=2.5 Å and (non-FCC OR in top surface band OR Ag coordination <=8), OR TTM-detached; fixed bottom Ag excluded. Q6 does not veto red, so short-range-ordered liquid stays red.",
     "red_transparency": 0.35
   },
@@ -56,9 +54,9 @@
   },
   "color_roles": {
     "black": "Ti3SiC2 skeleton",
-    "light_blue": "ordered low-motion FCC Ag, including intact early top surface",
-    "gray": "disordered/melting transition Ag; at 0 ps this is initial local disorder, not proof of melting",
-    "red_translucent": "melt pool/liquid Ag/spatter"
+    "light_blue": "unmelted Ag; all initial 0 ps Ag shown as baseline blue",
+    "gray": "temperature-induced PTM/Q6 disorder and melting transition",
+    "red_translucent": "mobile melt pool/liquid Ag/spatter; Q6 does not veto red"
   },
   "input_frames": [
     {
