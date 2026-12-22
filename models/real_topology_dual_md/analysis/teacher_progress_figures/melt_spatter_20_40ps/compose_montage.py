@@ -50,7 +50,7 @@ def fit_panel(image: Image.Image, crop: tuple[int, int, int, int]) -> Image.Imag
 
 
 def main() -> None:
-    margin, side, head, foot, gap = 54, 138, 145, 220, 15
+    margin, side, head, foot, gap = 54, 138, 145, 160, 15
     width = margin * 2 + side + 4 * SIZE[0] + 3 * gap
     height = head + 2 * SIZE[1] + 3 * gap + foot
     canvas = Image.new("RGB", (width, height), "white")
@@ -95,9 +95,6 @@ def main() -> None:
         x = legend_start + index * legend_step
         draw.rounded_rectangle((x, legend_y + 5, x + 52, legend_y + 45), radius=6, fill=color)
         draw.text((x + 66, legend_y), label, fill="#101820", font=font(38, True))
-    note = "颜色为 Q6 + PTM + 逐原子位移 + Ag 配位数 + 固定底层/表面位置 + TTM 脱耦联合分类；短程有序或 Q6 偏高不会否决红色液态分类。"
-    draw.text((margin + side, legend_y + 60), note, fill="#202a33", font=font(27, True))
-
     png = HERE / "melt_spatter_20_40ps_nano_micro_rows.png"
     pdf = HERE / "melt_spatter_20_40ps_nano_micro_rows.pdf"
     canvas.save(png, optimize=True)

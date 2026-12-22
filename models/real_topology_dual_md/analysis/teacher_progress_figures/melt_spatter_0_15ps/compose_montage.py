@@ -50,7 +50,7 @@ def fit_panel(image: Image.Image, crop: tuple[int, int, int, int]) -> Image.Imag
 
 
 def main() -> None:
-    margin, side, head, foot, gap = 54, 138, 145, 220, 15
+    margin, side, head, foot, gap = 54, 138, 145, 160, 15
     width = margin * 2 + side + 4 * SIZE[0] + 3 * gap
     height = head + 2 * SIZE[1] + 3 * gap + foot
     canvas = Image.new("RGB", (width, height), "white")
@@ -95,9 +95,6 @@ def main() -> None:
         x = legend_start + index * legend_step
         draw.rounded_rectangle((x, legend_y + 5, x + 52, legend_y + 45), radius=6, fill=color)
         draw.text((x + 66, legend_y), label, fill="#101820", font=font(38, True))
-    note = "0 ps 已非 FCC 的 Ag 未达红色熔化判据前保持浅蓝；初始 FCC 加热新失序为灰色；满足迁移/熔化判据后标红。M3* 5 ps 的红色候选按灰色过渡区显示。Q6 偏高不会否决其他帧的红色液态分类。"
-    draw.text((margin + side, legend_y + 60), note, fill="#202a33", font=font(27, True))
-
     png = HERE / "melt_spatter_0_15ps_nano_micro_rows.png"
     pdf = HERE / "melt_spatter_0_15ps_nano_micro_rows.pdf"
     canvas.save(png, optimize=True)
