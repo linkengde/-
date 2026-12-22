@@ -33,6 +33,7 @@ Q6、PTM-FCC 和 Ag MSD 与现有逐帧分析曲线一致；逐原子位移达�
 ## 文件
 
 - `melt_spatter_0_15ps_nano_micro_rows.png`：高清总图；`melt_spatter_0_15ps_nano_micro_rows.pdf`：PDF 版。
+- `teacher_0_15ps_montage.png`：可直接下载的单张合成图，纳米上排、微米下排，0/5/10/15 ps 四列，6671×3133 像素。
 - `melt_spatter_0_15ps_teacher_clear.pdf`：8 页逐帧单视图版，放大查看 0、5、10、15 ps 的纳米和微米图。
 - `melt_spatter_0_15ps_paired_pages.pdf`、`teacher_pair_00ps.png` 至 `teacher_pair_15ps.png`：每个时间点纳米/微米并排对照，避免把四个时刻缩在同一预览图中。
 - `5ps_nano_micro_teacher.png`、`5ps_nano_micro_teacher.pdf`：纳米/微米 5 ps 高分辨率并排对照，供汇报展示；两张原始 OVITO 面板为 2400×2100 像素。

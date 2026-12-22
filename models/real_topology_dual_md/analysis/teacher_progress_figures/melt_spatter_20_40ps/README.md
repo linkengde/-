@@ -31,6 +31,7 @@ Q6、PTM-FCC 和 MSD 与现有逐帧曲线核对一致；所有 8 帧顶面浅�
 ## 文件
 
 - `melt_spatter_20_40ps_nano_micro_rows.png`：高清总图。
+- `teacher_20_40ps_montage.png`：可直接下载的单张合成图，纳米上排、微米下排，20/25/30/40 ps 四列，6671×3133 像素。
 - `melt_spatter_20_40ps_nano_micro_rows.pdf`：总图 PDF。
 - `melt_spatter_20_40ps_teacher_clear.pdf`：8 页逐帧单视图版，放大查看 20、25、30、40 ps 的纳米和微米图。
 - `melt_spatter_20_40ps_paired_pages.pdf`、`teacher_pair_20ps.png` 至 `teacher_pair_40ps.png`：每个时间点纳米/微米并排对照，便于单独查看和比较。
