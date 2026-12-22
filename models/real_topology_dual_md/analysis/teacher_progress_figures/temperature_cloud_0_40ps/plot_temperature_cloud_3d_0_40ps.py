@@ -11,9 +11,8 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
-from matplotlib.colors import LogNorm
+from matplotlib.colors import Normalize
 from matplotlib.font_manager import FontProperties
-from matplotlib.ticker import FuncFormatter, NullFormatter
 from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 
 
@@ -57,7 +56,7 @@ def load_temperature(model: str, time_ps: int) -> np.ndarray:
     return temperature
 
 
-def colored_surface(ax, temperature: np.ndarray, cmap, norm: LogNorm) -> None:
+def colored_surface(ax, temperature: np.ndarray, cmap, norm: Normalize) -> None:
     """Draw the six outer faces using the saved 10 Å cell temperatures."""
     x_edges = np.arange(NX + 1, dtype=float) * GRID_STEP_A
     y_edges = np.arange(NY + 1, dtype=float) * GRID_STEP_A
@@ -71,30 +70,17 @@ def colored_surface(ax, temperature: np.ndarray, cmap, norm: LogNorm) -> None:
         # those quads transparent instead of assigning them a made-up value.
         colors.append(cmap(norm(value)) if np.isfinite(value) else (1.0, 1.0, 1.0, 0.0))
 
-    # Smooth only the top surface in space so a real localized warm region is
-    # visible at this viewing scale. Source temperatures remain the saved Tl
-    # grid values; there is no interpolation between time frames.
-    top = temperature[:, :, NZ - 1]
-    factor = 4
-    x_old = np.arange(NX, dtype=float)
-    y_old = np.arange(NY, dtype=float)
-    x_new = np.linspace(0.0, NX - 1.0, NX * factor)
-    y_new = np.linspace(0.0, NY - 1.0, NY * factor)
-    along_x = np.empty((NX * factor, NY), dtype=float)
-    for iy in range(NY):
-        along_x[:, iy] = np.interp(x_new, x_old, top[:, iy])
-    top_fine = np.empty((NX * factor, NY * factor), dtype=float)
-    for ix in range(NX * factor):
-        top_fine[ix, :] = np.interp(y_new, y_old, along_x[ix, :])
-    x_fine_edges = np.linspace(0.0, NX * GRID_STEP_A, NX * factor + 1)
-    y_fine_edges = np.linspace(0.0, NY * GRID_STEP_A, NY * factor + 1)
-    for ix in range(NX * factor):
-        for iy in range(NY * factor):
-            x0, x1 = x_fine_edges[ix], x_fine_edges[ix + 1]
-            y0, y1 = y_fine_edges[iy], y_fine_edges[iy + 1]
+    for ix in range(NX):
+        for iy in range(NY):
+            x0, x1 = x_edges[ix], x_edges[ix + 1]
+            y0, y1 = y_edges[iy], y_edges[iy + 1]
             add_face(
                 [(x0, y0, z_edges[-1]), (x1, y0, z_edges[-1]), (x1, y1, z_edges[-1]), (x0, y1, z_edges[-1])],
-                top_fine[ix, iy],
+                temperature[ix, iy, NZ - 1],
+            )
+            add_face(
+                [(x0, y0, z_edges[0]), (x0, y1, z_edges[0]), (x1, y1, z_edges[0]), (x1, y0, z_edges[0])],
+                temperature[ix, iy, ACTIVE_Z_START],
             )
 
     for iy in range(NY):
@@ -126,28 +112,6 @@ def colored_surface(ax, temperature: np.ndarray, cmap, norm: LogNorm) -> None:
     poly = Poly3DCollection(faces, facecolors=colors, edgecolors="none", linewidths=0.0, zsort="average")
     ax.add_collection3d(poly)
 
-    # Isotherm contours on the top face make the radial spread readable while
-    # keeping every contour tied to saved Tl values.
-    x_centers = (np.arange(NX, dtype=float) + 0.5) * GRID_STEP_A
-    y_centers = (np.arange(NY, dtype=float) + 0.5) * GRID_STEP_A
-    x_grid, y_grid = np.meshgrid(x_centers, y_centers)
-    contour_levels = tuple(
-        level for level in (500, 750, 1000, 1500, 2000, 2500)
-        if np.nanmin(top) < level < np.nanmax(top)
-    )
-    if contour_levels:
-        ax.contour(
-            x_grid,
-            y_grid,
-            top.T,
-            levels=contour_levels,
-            zdir="z",
-            offset=z_edges[-1] + 0.15,
-            colors="#263442",
-            linewidths=0.9,
-            alpha=0.72,
-        )
-
     # Faint box edges reproduce the reference's 3D cube outline.
     xmin, xmax = x_edges[0], x_edges[-1]
     ymin, ymax = y_edges[0], y_edges[-1]
@@ -165,7 +129,7 @@ def colored_surface(ax, temperature: np.ndarray, cmap, norm: LogNorm) -> None:
 
 def main() -> None:
     cmap = matplotlib.colormaps["jet"]
-    norm = LogNorm(vmin=VMIN_K, vmax=VMAX_K, clip=True)
+    norm = Normalize(VMIN_K, VMAX_K, clip=True)
     fig = plt.figure(figsize=(26, 8.0), facecolor="white")
     axes = np.empty((2, len(TIMES_PS)), dtype=object)
 
@@ -180,7 +144,7 @@ def main() -> None:
             ax.set_zlim(ACTIVE_Z_START * GRID_STEP_A, NZ * GRID_STEP_A)
             ax.set_box_aspect((200.0, 200.0, 180.0))
             ax.set_proj_type("persp")
-            ax.view_init(elev=35.0, azim=-58.0)
+            ax.view_init(elev=20.0, azim=-58.0)
             ax.set_axis_off()
             if row == 0:
                 ax.set_title(f"{time_ps} ps", fontproperties=f_bold(10), color="#27323d", pad=1)
@@ -195,7 +159,7 @@ def main() -> None:
     fig.text(
         0.5,
         0.94,
-        "真实 TTM Tl 网格映射到 3D 外表面；顶面空间平滑并叠加真实等温线；色标 300–2500 K（对数映射），超过上限按红色显示",
+        "真实 TTM Tl 网格映射到 3D 外表面；10 Å 网格，z=20–200 Å；0 ps 为模型 300 K 初始设定",
         ha="center",
         va="center",
         fontproperties=f_regular(10),
@@ -220,8 +184,6 @@ def main() -> None:
     colorbar.set_label("Ag 局部晶格温度 / K", fontproperties=f_bold(10), labelpad=4, color="#17212b")
     colorbar.ax.xaxis.set_label_position("top")
     colorbar.set_ticks((300, 500, 1000, 1500, 2000, 2500))
-    colorbar.ax.xaxis.set_major_formatter(FuncFormatter(lambda value, _: f"{value:.0f}"))
-    colorbar.ax.xaxis.set_minor_formatter(NullFormatter())
     colorbar.ax.tick_params(labelsize=9, length=2, pad=2)
 
     png = HERE / "Ag_temperature_cloud_3D_0_40ps.png"
@@ -243,10 +205,7 @@ def main() -> None:
         "color_scale_K": [VMIN_K, VMAX_K],
         "over_range": "Tl values above 2500 K are clipped to the color scale maximum.",
         "initial_state": "0 ps uses the model's 300 K initialization setpoint; 5–40 ps uses saved Tl fields.",
-        "spatial_rendering": "Side faces use the saved 10 Å grid; top face is bilinearly interpolated 4x for display only; no time interpolation.",
-        "top_surface_display": "Top surface is bilinearly interpolated 4x in space for visual smoothness; underlying values are the saved Tl grid.",
-        "top_isotherms_K": [500, 750, 1000, 1500, 2000, 2500],
-        "color_normalization": "LogNorm; tick labels remain in Kelvin.",
+        "spatial_rendering": "Each visible quad represents a 10 Å grid cell; no time interpolation.",
     }
     metadata_path.write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"wrote {png}, {pdf}, and {metadata_path}")
