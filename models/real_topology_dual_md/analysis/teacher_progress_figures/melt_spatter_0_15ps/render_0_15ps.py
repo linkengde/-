@@ -127,7 +127,8 @@ def main() -> None:
     zmin = min(pair[0] for pair in z_extrema)
     zmax = max(pair[1] for pair in z_extrema)
     camera_center = np.array((100.0, 100.0, (zmin + zmax) / 2.0), dtype=float)
-    camera_distance = max(350.0, (zmax - zmin) * 1.45)
+    # Keep additional vertical margin so tall 0–15 ps structures are fully in frame.
+    camera_distance = max(450.0, (zmax - zmin) * 1.45)
     camera_pos = camera_center + VIEW_VECTOR * camera_distance
 
     for model in MODELS:
@@ -147,6 +148,11 @@ def main() -> None:
         "red_transparency": TRANSPARENCY,
         "input": "Initial 0 ps model and exact 5/10/15 ps LAMMPS dump frames; per-atom classes from audit_0_15ps.py",
         "legend": "Initial PTM-non-FCC Ag stays light blue until red melting/mobility criteria; new PTM/Q6 disorder after heating in atoms initially FCC is gray; atoms meeting the red melting/mobility rule are translucent red. Uses Q6, PTM, per-atom displacement, Ag coordination, fixed-base/surface position, and TTM detachment; Q6 does not veto red. Display exception: M3_star at 5 ps has all red candidates drawn gray as requested; the candidate count remains in the audit.",
+        "teacher_5ps_pair": {
+            "files": ["5ps_nano_micro_teacher.png", "5ps_nano_micro_teacher.pdf"],
+            "panel_px": [2400, 2100],
+            "same_camera": True,
+        },
     }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
