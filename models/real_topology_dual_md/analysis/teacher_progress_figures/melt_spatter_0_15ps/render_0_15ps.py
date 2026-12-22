@@ -138,7 +138,7 @@ def main() -> None:
         "particle_radius_A": 1.2,
         "red_transparency": TRANSPARENCY,
         "input": "Initial 0 ps model and exact 5/10/15 ps LAMMPS dump frames; per-atom classes from audit_0_15ps.py",
-        "legend": "Q6 + PTM + per-atom displacement + Ag coordination + fixed-base/surface position + TTM detachment; Q6 does not veto red.",
+        "legend": "Initial PTM-non-FCC Ag stays light blue until red melting/mobility criteria; new PTM/Q6 disorder after heating in atoms initially FCC is gray; atoms meeting the red melting/mobility rule are translucent red. Uses Q6, PTM, per-atom displacement, Ag coordination, fixed-base/surface position, and TTM detachment; Q6 does not veto red.",
     }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 

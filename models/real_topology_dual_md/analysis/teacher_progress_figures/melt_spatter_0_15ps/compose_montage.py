@@ -53,16 +53,16 @@ def main() -> None:
     legend_y = head + 2 * SIZE[1] + 2 * gap + 22
     legend_items = [
         (BLACK, "Ti3SiC2 骨架"),
-        (LIGHT_BLUE, "未熔 Ag（0 ps 初始基准）"),
-        (GRAY, "温致失序/熔化过渡 Ag"),
-        (RED, "熔化/受限液态 Ag 与喷溅熔滴（半透明）"),
+        (LIGHT_BLUE, "未熔 Ag（含初始结构失序）"),
+        (GRAY, "加热新失序/熔化过渡 Ag"),
+        (RED, "达到熔化判据的液态 Ag/喷溅熔滴（半透明）"),
     ]
     x = margin + side
     for color, label in legend_items:
         draw.rounded_rectangle((x, legend_y + 4, x + 38, legend_y + 32), radius=6, fill=color)
         draw.text((x + 49, legend_y), label, fill="#20262b", font=font(22))
         x += 410 if len(label) < 15 else 590
-    note = "0 ps 整帧 Ag 浅蓝作为未加热基准；后续灰色表示相对初始 PTM 改变/Q6下降或中间位移。颜色结合逐原子位移、配位数、表面位置和 TTM 脱耦；Q6 偏高不会否决红色液态分类。"
+    note = "0 ps 已非 FCC 的 Ag 未达红色熔化判据前保持浅蓝；初始 FCC 的 Ag 加热后新失序但未熔化为灰色；满足逐原子迁移/熔化联合判据后标红。Q6 偏高不会否决红色液态分类。"
     draw.text((margin + side, legend_y + 52), note, fill="#4a535a", font=font(19))
 
     png = HERE / "melt_spatter_0_15ps_nano_micro_rows.png"
