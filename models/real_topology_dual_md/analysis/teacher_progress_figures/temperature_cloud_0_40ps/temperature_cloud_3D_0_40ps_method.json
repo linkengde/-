@@ -43,8 +43,19 @@
   "visible_surfaces": "The six exterior faces of the active Ag TTM grid, colored from saved Tl cell values; cells with non-finite Tl are transparent.",
   "color_scale_K": [
     300.0,
-    5000.0
+    2500.0
   ],
+  "over_range": "Tl values above 2500 K are clipped to the color scale maximum.",
   "initial_state": "0 ps uses the model's 300 K initialization setpoint; 5–40 ps uses saved Tl fields.",
-  "spatial_rendering": "Each visible quad represents a 10 Å grid cell; no time interpolation."
+  "spatial_rendering": "Side faces use the saved 10 Å grid; top face is bilinearly interpolated 4x for display only; no time interpolation.",
+  "top_surface_display": "Top surface is bilinearly interpolated 4x in space for visual smoothness; underlying values are the saved Tl grid.",
+  "top_isotherms_K": [
+    500,
+    750,
+    1000,
+    1500,
+    2000,
+    2500
+  ],
+  "color_normalization": "LogNorm; tick labels remain in Kelvin."
 }
