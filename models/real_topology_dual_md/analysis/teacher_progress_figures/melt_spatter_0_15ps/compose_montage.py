@@ -93,8 +93,8 @@ def main() -> None:
     legend_step = (width - legend_start - margin) // len(legend_items)
     for index, (color, label) in enumerate(legend_items):
         x = legend_start + index * legend_step
-        draw.rounded_rectangle((x, legend_y + 5, x + 52, legend_y + 45), radius=6, fill=color)
-        draw.text((x + 66, legend_y), label, fill="#101820", font=font(38, True))
+        draw.rounded_rectangle((x, legend_y + 5, x + 62, legend_y + 67), radius=8, fill=color)
+        draw.text((x + 76, legend_y), label, fill="#101820", font=font(68, True))
     png = HERE / "melt_spatter_0_15ps_nano_micro_rows.png"
     pdf = HERE / "melt_spatter_0_15ps_nano_micro_rows.pdf"
     canvas.save(png, optimize=True)
