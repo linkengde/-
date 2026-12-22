@@ -32,11 +32,13 @@ Q6、PTM-FCC 和 MSD 与现有逐帧曲线核对一致；所有 8 帧顶面浅�
 
 - `melt_spatter_20_40ps_nano_micro_rows.png`：高清总图。
 - `melt_spatter_20_40ps_nano_micro_rows.pdf`：总图 PDF。
+- `melt_spatter_20_40ps_teacher_clear.pdf`：8 页逐帧单视图版，放大查看 20、25、30、40 ps 的纳米和微米图。
+- `melt_spatter_20_40ps_paired_pages.pdf`、`teacher_pair_20ps.png` 至 `teacher_pair_40ps.png`：每个时间点纳米/微米并排对照，便于单独查看和比较。
 - `B_20ps.png` 等 8 张：单帧高清 OVITO 视图。
 - `audit_report.md`、`audit_20_40ps.csv`：逐帧统计和曲线一致性审计。
 - `cluster_components_20_40ps.csv`：4 Å 连通红色 Ag 簇及角色。
 - `per_atom_classification/*.npz`：逐原子 Q6、PTM、配位数、位移、类别和聚类 ID。
-- `audit_20_40ps.py`、`render_20_40ps.py`、`compose_montage.py`：可复现脚本。
+- `audit_20_40ps.py`、`render_20_40ps.py`、`compose_montage.py`、`../compose_clear_range_pages.py`：可复现审计、OVITO 渲染和分页导图脚本。
 
 ## 软件 Vulkan
 

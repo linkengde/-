@@ -33,8 +33,10 @@ Q6、PTM-FCC 和 Ag MSD 与现有逐帧分析曲线一致；逐原子位移达�
 ## 文件
 
 - `melt_spatter_0_15ps_nano_micro_rows.png`：高清总图；`melt_spatter_0_15ps_nano_micro_rows.pdf`：PDF 版。
+- `melt_spatter_0_15ps_teacher_clear.pdf`：8 页逐帧单视图版，放大查看 0、5、10、15 ps 的纳米和微米图。
+- `melt_spatter_0_15ps_paired_pages.pdf`、`teacher_pair_00ps.png` 至 `teacher_pair_15ps.png`：每个时间点纳米/微米并排对照，避免把四个时刻缩在同一预览图中。
 - `5ps_nano_micro_teacher.png`、`5ps_nano_micro_teacher.pdf`：纳米/微米 5 ps 高分辨率并排对照，供汇报展示；两张原始 OVITO 面板为 2400×2100 像素。
 - `B_00ps.png`、`B_05ps.png` 等 8 张：单帧高清 OVITO 视图。
-- `audit_0_15ps.py`、`render_0_15ps.py`、`render_5ps_teacher.py`、`compose_montage.py`、`compose_5ps_teacher.py`：分类审计与导图脚本。
+- `audit_0_15ps.py`、`render_0_15ps.py`、`render_5ps_teacher.py`、`compose_montage.py`、`compose_5ps_teacher.py`、`../compose_clear_range_pages.py`：分类审计、OVITO 渲染和清晰分页脚本。
 - `per_atom_classification/*.npz`：逐原子 Q6、PTM、Ag 配位数、位移、分类和聚类 ID。
 - `audit_method.json`、`render_method.json`：阈值、源帧和视图参数。
