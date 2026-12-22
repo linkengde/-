@@ -30,6 +30,7 @@ from PIL import Image, ImageDraw, ImageFont
 from ovito.io import import_file
 from ovito.modifiers import PythonModifier
 from ovito.vis import OpenGLRenderer, Viewport
+from scipy.spatial import cKDTree
 
 
 HERE = Path(__file__).resolve().parent
@@ -49,6 +50,8 @@ BIN_STEP_A = 10.0
 NX, NY, NZ = 20, 20, 30
 MIN_BIN_ATOMS = 10
 KINETIC_TO_K = 1.202723013814228  # amu*(Å/ps)^2 to K
+SKELETON_NEARBY_AG_COUNT = 8
+SKELETON_NEARBY_AG_CUTOFF_A = 10.0
 PARTICLE_RADIUS_A = 0.72
 PANEL_SIZE = (1200, 1050)
 VIEW_VECTOR = np.array((0.52, -0.71, 0.48), dtype=float)
@@ -276,6 +279,64 @@ def initial_or_frame(model: str, time_ps: int, offset: int, masses: dict[int, fl
     return ids, types, positions, temperature, diagnostics
 
 
+def map_skeleton_temperature_from_nearby_ag(
+    types: np.ndarray,
+    positions: np.ndarray,
+    temperature: np.ndarray,
+) -> tuple[np.ndarray, dict[str, float | int]]:
+    """For display, assign fixed TSC atoms a local value from nearby Ag atoms."""
+    result = temperature.copy()
+    skeleton_ids = np.flatnonzero((types >= 1) & (types <= 3))
+    ag_ids = np.flatnonzero((types == 4) & np.isfinite(temperature))
+    if not len(skeleton_ids) or not len(ag_ids):
+        return result, {
+            "skeleton_atoms_total": int(len(skeleton_ids)),
+            "skeleton_atoms_mapped_from_nearby_Ag": 0,
+            "skeleton_atoms_without_nearby_Ag": int(len(skeleton_ids)),
+            "skeleton_proxy_Tl_min_K": math.nan,
+            "skeleton_proxy_Tl_p50_K": math.nan,
+            "skeleton_proxy_Tl_p95_K": math.nan,
+            "skeleton_proxy_Tl_max_K": math.nan,
+        }
+
+    ag_xyz = positions[ag_ids].copy()
+    skeleton_xyz = positions[skeleton_ids].copy()
+    ag_xyz[:, :2] %= XY_LENGTH_A
+    skeleton_xyz[:, :2] %= XY_LENGTH_A
+    # x/y are periodic; z is effectively open because the period is much larger
+    # than the complete simulation box height.
+    tree = cKDTree(ag_xyz, boxsize=(XY_LENGTH_A, XY_LENGTH_A, 1.0e6))
+    distances, neighbors = tree.query(
+        skeleton_xyz,
+        k=min(SKELETON_NEARBY_AG_COUNT, len(ag_ids)),
+        distance_upper_bound=SKELETON_NEARBY_AG_CUTOFF_A,
+        workers=-1,
+    )
+    if distances.ndim == 1:
+        distances = distances[:, None]
+        neighbors = neighbors[:, None]
+    valid = np.isfinite(distances) & (neighbors < len(ag_ids))
+    neighbor_t = np.zeros_like(distances, dtype=np.float64)
+    neighbor_t[valid] = temperature[ag_ids[neighbors[valid]]]
+    weights = np.zeros_like(distances, dtype=np.float64)
+    weights[valid] = 1.0 / np.maximum(distances[valid], 0.5) ** 2
+    weight_sum = weights.sum(axis=1)
+    mapped = weight_sum > 0.0
+    proxy_t = np.full(len(skeleton_ids), np.nan, dtype=np.float64)
+    proxy_t[mapped] = (weights[mapped] * neighbor_t[mapped]).sum(axis=1) / weight_sum[mapped]
+    result[skeleton_ids] = proxy_t
+    values = proxy_t[mapped]
+    return result, {
+        "skeleton_atoms_total": int(len(skeleton_ids)),
+        "skeleton_atoms_mapped_from_nearby_Ag": int(mapped.sum()),
+        "skeleton_atoms_without_nearby_Ag": int((~mapped).sum()),
+        "skeleton_proxy_Tl_min_K": float(values.min()) if values.size else math.nan,
+        "skeleton_proxy_Tl_p50_K": float(np.percentile(values, 50)) if values.size else math.nan,
+        "skeleton_proxy_Tl_p95_K": float(np.percentile(values, 95)) if values.size else math.nan,
+        "skeleton_proxy_Tl_max_K": float(values.max()) if values.size else math.nan,
+    }
+
+
 def make_colormap():
     return LinearSegmentedColormap.from_list(
         "tl_atomic_heat",
@@ -354,6 +415,9 @@ def main() -> None:
         offset = int(checkpoint[model]["lammps_step_offset"])
         for time_ps in TIMES_PS:
             ids, types, positions, temperature, diagnostics = initial_or_frame(model, time_ps, offset, masses[model])
+            temperature, skeleton_proxy = map_skeleton_temperature_from_nearby_ag(types, positions, temperature)
+            diagnostics.update(skeleton_proxy)
+            diagnostics["invalid_atoms"] = int(np.count_nonzero(~np.isfinite(temperature)))
             order = np.argsort(ids)
             ids_sorted = ids[order]
             temp_sorted = temperature[order]
@@ -370,7 +434,13 @@ def main() -> None:
                     "atom_count": len(ids),
                     "valid_temperature_atoms": int(values.size),
                     "invalid_sparse_or_out_of_box_atoms": diagnostics["invalid_atoms"],
-                    "fixed_TSC_skeleton_atoms_300K": diagnostics["fixed_tsc_skeleton_300K"],
+                    "skeleton_atoms_total": diagnostics["skeleton_atoms_total"],
+                    "skeleton_atoms_mapped_from_nearby_Ag": diagnostics["skeleton_atoms_mapped_from_nearby_Ag"],
+                    "skeleton_atoms_without_nearby_Ag": diagnostics["skeleton_atoms_without_nearby_Ag"],
+                    "skeleton_proxy_Tl_min_K": diagnostics["skeleton_proxy_Tl_min_K"],
+                    "skeleton_proxy_Tl_p50_K": diagnostics["skeleton_proxy_Tl_p50_K"],
+                    "skeleton_proxy_Tl_p95_K": diagnostics["skeleton_proxy_Tl_p95_K"],
+                    "skeleton_proxy_Tl_max_K": diagnostics["skeleton_proxy_Tl_max_K"],
                     "fixed_Ag_base_atoms_300K": diagnostics["fixed_ag_base_300K"],
                     "Ag_atoms_mapped_to_TTM_Tl": diagnostics["ttm_ag_atoms"],
                     "atoms_from_velocity_bins": diagnostics["kinetic_binned_atoms"],
@@ -385,7 +455,9 @@ def main() -> None:
             del ids, types, positions, temperature
             print(
                 f"prepared {model} {time_ps:02d} ps: valid={int(valid.sum())}, "
-                f"range={float(np.nanmin(temp_sorted)):.1f}–{float(np.nanmax(temp_sorted)):.1f} K",
+                f"range={float(np.nanmin(temp_sorted)):.1f}–{float(np.nanmax(temp_sorted)):.1f} K, "
+                f"skeleton-near-Ag mapped={diagnostics['skeleton_atoms_mapped_from_nearby_Ag']}/"
+                f"{diagnostics['skeleton_atoms_total']}",
                 flush=True,
             )
             gc.collect()
@@ -425,7 +497,7 @@ def main() -> None:
     fig.text(
         0.5,
         0.94,
-        "全部原子按局部 Tl 着色：Ag 使用 TTM Tl；TTM 外 Ag 使用 10 Å 分箱温度并扣除局部质心速度；固定骨架按 300 K 基准",
+        "Ag 温度数据：TTM 区域使用实际 Tl；TTM 外使用 10 Å 分箱温度并扣除局部质心速度",
         ha="center",
         va="center",
         fontproperties=f_regular(9.5),
@@ -471,7 +543,7 @@ def main() -> None:
     plt.close(fig)
 
     with audit_csv.open("w", newline="", encoding="utf-8-sig") as handle:
-        writer = csv.DictWriter(handle, fieldnames=list(summaries[0]))
+        writer = csv.DictWriter(handle, fieldnames=list(summaries[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(summaries)
     method = {
@@ -483,10 +555,16 @@ def main() -> None:
         "particle_radius_A": PARTICLE_RADIUS_A,
         "simulation_box_A": {"x": [0, 200], "y": [0, 200], "z": [0, 300]},
         "bin_size_A": BIN_STEP_A,
-        "local_temperature_method": "For Ag atoms inside the saved TTM domain (20 <= z < 200 Å), use the actual saved Tl cell value. Ti3SiC2 backbone atoms are fixed in these trajectories and are shown at the model's 300 K baseline. For Ag outside the TTM domain, calculate mass-weighted bin kinetic temperature as 1.202723013814228*sum(m*|v-vCOM|^2)/(3*N-3), after subtracting each bin's mass-weighted COM velocity.",
+        "local_temperature_method": "For Ag atoms inside the saved TTM domain (20 <= z < 200 Å), use the actual saved Tl cell value. For Ag outside the TTM domain, calculate mass-weighted bin kinetic temperature as 1.202723013814228*sum(m*|v-vCOM|^2)/(3*N-3), after subtracting each bin's mass-weighted COM velocity. For display, each fixed Ti3SiC2 atom is assigned an inverse-square-distance-weighted average of the local Tl values of up to 8 nearest Ag atoms within 10 Å. This visual transfer does not represent a kinetic temperature measurement of the fixed skeleton.",
+        "skeleton_temperature_display_mapping": {
+            "method": "inverse-square-distance-weighted local Tl average of nearest valid Ag atoms",
+            "maximum_neighbors": SKELETON_NEARBY_AG_COUNT,
+            "cutoff_A": SKELETON_NEARBY_AG_CUTOFF_A,
+            "unmapped_atoms": "Gray when no valid Ag temperature is found within the cutoff",
+        },
         "minimum_bin_atoms": MIN_BIN_ATOMS,
-        "invalid_bins": "Bins with fewer than 10 atoms or zero thermal velocity variance are invalid; their atoms are gray. No vacuum interpolation is performed.",
-        "fixed_atoms": "The fixed Ti3SiC2 backbone and Ag atoms below z=20 Å are colored at the model's 300 K baseline because they have no thermal velocities.",
+        "invalid_bins": "Ag bins with fewer than 10 atoms or zero thermal velocity variance are invalid; atoms with no valid temperature or skeleton neighbor mapping are gray. No vacuum interpolation is performed.",
+        "fixed_atoms": "Ag atoms below z=20 Å are colored at the model's 300 K baseline because they have no thermal velocities. Fixed skeleton atoms receive their nearby Ag temperature for color display only.",
         "temperature_range_K": [vmin, vmax],
         "frame_timing": "0 ps uses original atoms.data at the 300 K baseline; later times use exact frame_{time_ps*2000}.dump.gz snapshots validated against each checkpoint's LAMMPS step offset.",
         "source_data_root": str(DATA_ROOT),
@@ -496,10 +574,8 @@ def main() -> None:
     }
     method_json.write_text(json.dumps(method, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     with ZipFile(zip_path, "w", ZIP_DEFLATED, compresslevel=5) as archive:
-        for path in (combined_png, combined_pdf, combined_tif, audit_csv, method_json, script_path):
+        for path in (combined_png, audit_csv, method_json, script_path):
             archive.write(path, arcname=path.name)
-        for path in panel_paths.values():
-            archive.write(path, arcname=f"frames/{path.name}")
     print(
         f"wrote {combined_png}, {combined_pdf}, {combined_tif}, {audit_csv}, {method_json}, {zip_path}",
         flush=True,

@@ -36,22 +36,28 @@
     ]
   },
   "bin_size_A": 10.0,
-  "local_temperature_method": "For Ag atoms inside the saved TTM domain (20 <= z < 200 Å), use the actual saved Tl cell value. Ti3SiC2 backbone atoms are fixed in these trajectories and are shown at the model's 300 K baseline. For Ag outside the TTM domain, calculate mass-weighted bin kinetic temperature as 1.202723013814228*sum(m*|v-vCOM|^2)/(3*N-3), after subtracting each bin's mass-weighted COM velocity.",
+  "local_temperature_method": "For Ag atoms inside the saved TTM domain (20 <= z < 200 Å), use the actual saved Tl cell value. For Ag outside the TTM domain, calculate mass-weighted bin kinetic temperature as 1.202723013814228*sum(m*|v-vCOM|^2)/(3*N-3), after subtracting each bin's mass-weighted COM velocity. For display, each fixed Ti3SiC2 atom is assigned an inverse-square-distance-weighted average of the local Tl values of up to 8 nearest Ag atoms within 10 Å. This visual transfer does not represent a kinetic temperature measurement of the fixed skeleton.",
+  "skeleton_temperature_display_mapping": {
+    "method": "inverse-square-distance-weighted local Tl average of nearest valid Ag atoms",
+    "maximum_neighbors": 8,
+    "cutoff_A": 10.0,
+    "unmapped_atoms": "Gray when no valid Ag temperature is found within the cutoff"
+  },
   "minimum_bin_atoms": 10,
-  "invalid_bins": "Bins with fewer than 10 atoms or zero thermal velocity variance are invalid; their atoms are gray. No vacuum interpolation is performed.",
-  "fixed_atoms": "The fixed Ti3SiC2 backbone and Ag atoms below z=20 Å are colored at the model's 300 K baseline because they have no thermal velocities.",
+  "invalid_bins": "Ag bins with fewer than 10 atoms or zero thermal velocity variance are invalid; atoms with no valid temperature or skeleton neighbor mapping are gray. No vacuum interpolation is performed.",
+  "fixed_atoms": "Ag atoms below z=20 Å are colored at the model's 300 K baseline because they have no thermal velocities. Fixed skeleton atoms receive their nearby Ag temperature for color display only.",
   "temperature_range_K": [
     150.0,
     6500.0
   ],
   "frame_timing": "0 ps uses original atoms.data at the 300 K baseline; later times use exact frame_{time_ps*2000}.dump.gz snapshots validated against each checkpoint's LAMMPS step offset.",
+  "source_data_root": "/workspace/heat-pair-restart-20261215",
+  "source_data_root_environment_variable": "AG_TTM_DATA_ROOT",
   "spray_and_vacuum": "All atoms in each trajectory frame are rendered at their original coordinates, including atoms above the Ag surface and the vacuum region to z=300 Å.",
   "outputs": [
     "Ag_temperature_atomic_Tl_3D_0_40ps.png",
     "Ag_temperature_atomic_Tl_3D_0_40ps.pdf",
     "Ag_temperature_atomic_Tl_3D_0_40ps_600dpi.tif",
     "temperature_atomic_Tl_3D_0_40ps_audit.csv"
-  ],
-  "source_data_root": "/workspace/heat-pair-restart-20261215",
-  "source_data_root_environment_variable": "AG_TTM_DATA_ROOT"
+  ]
 }
