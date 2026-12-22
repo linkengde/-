@@ -57,21 +57,21 @@ def main() -> None:
     draw = ImageDraw.Draw(canvas)
 
     title = "Ag–Ti3SiC2 受限熔池与早期喷溅（20–40 ps）"
-    box = draw.textbbox((0, 0), title, font=font(62, True))
-    draw.text(((width - (box[2] - box[0])) / 2, 17), title, fill="#18212a", font=font(62, True))
+    box = draw.textbbox((0, 0), title, font=font(76, True))
+    draw.text(((width - (box[2] - box[0])) / 2, 12), title, fill="#111820", font=font(76, True))
 
     for col, time_ps in enumerate(TIMES):
         x = margin + side + col * (SIZE[0] + gap)
         label = f"{time_ps} ps"
-        box = draw.textbbox((0, 0), label, font=font(44, True))
-        draw.text((x + (SIZE[0] - (box[2] - box[0])) / 2, 82), label, fill="#303a43", font=font(44, True))
+        box = draw.textbbox((0, 0), label, font=font(54, True))
+        draw.text((x + (SIZE[0] - (box[2] - box[0])) / 2, 94), label, fill="#202a33", font=font(54, True))
 
     crop = shared_content_crop()
     for row, (model, label) in enumerate((("B", "纳米"), ("M3_star", "微米"))):
         y = head + row * (SIZE[1] + gap)
-        box = draw.textbbox((0, 0), label, font=font(46, True))
-        draw.text((margin + (side - (box[2] - box[0])) / 2, y + SIZE[1] // 2 - 28), label,
-                  fill="#2376a7", font=font(46, True))
+        box = draw.textbbox((0, 0), label, font=font(54, True))
+        draw.text((margin + (side - (box[2] - box[0])) / 2, y + SIZE[1] // 2 - 32), label,
+                  fill="#155f8c", font=font(54, True))
         for col, time_ps in enumerate(TIMES):
             x = margin + side + col * (SIZE[0] + gap)
             image = Image.open(HERE / f"{model}_{time_ps:02d}ps.png").convert("RGB")
@@ -93,10 +93,10 @@ def main() -> None:
     legend_step = (width - legend_start - margin) // len(legend_items)
     for index, (color, label) in enumerate(legend_items):
         x = legend_start + index * legend_step
-        draw.rounded_rectangle((x, legend_y + 5, x + 48, legend_y + 41), radius=6, fill=color)
-        draw.text((x + 62, legend_y), label, fill="#20262b", font=font(30, True))
+        draw.rounded_rectangle((x, legend_y + 5, x + 52, legend_y + 45), radius=6, fill=color)
+        draw.text((x + 66, legend_y), label, fill="#101820", font=font(38, True))
     note = "颜色为 Q6 + PTM + 逐原子位移 + Ag 配位数 + 固定底层/表面位置 + TTM 脱耦联合分类；短程有序或 Q6 偏高不会否决红色液态分类。"
-    draw.text((margin + side, legend_y + 56), note, fill="#303a43", font=font(23, True))
+    draw.text((margin + side, legend_y + 60), note, fill="#202a33", font=font(27, True))
 
     png = HERE / "melt_spatter_20_40ps_nano_micro_rows.png"
     pdf = HERE / "melt_spatter_20_40ps_nano_micro_rows.pdf"
