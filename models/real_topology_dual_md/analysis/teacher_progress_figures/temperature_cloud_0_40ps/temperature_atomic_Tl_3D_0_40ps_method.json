@@ -1,0 +1,57 @@
+{
+  "renderer": "OVITO Standard Vulkan renderer using Mesa software Vulkan, antialiasing level 1",
+  "models": {
+    "B": "nano B",
+    "M3_star": "micro M3*"
+  },
+  "times_ps": [
+    0,
+    5,
+    10,
+    15,
+    20,
+    25,
+    30,
+    35,
+    40
+  ],
+  "same_camera_particle_radius_and_color_scale": true,
+  "panel_size_px": [
+    1200,
+    1050
+  ],
+  "particle_radius_A": 0.72,
+  "simulation_box_A": {
+    "x": [
+      0,
+      200
+    ],
+    "y": [
+      0,
+      200
+    ],
+    "z": [
+      0,
+      300
+    ]
+  },
+  "bin_size_A": 10.0,
+  "local_temperature_method": "For Ag atoms inside the saved TTM domain (20 <= z < 200 Å), use the actual saved Tl cell value. Ti3SiC2 backbone atoms are fixed in these trajectories and are shown at the model's 300 K baseline. For Ag outside the TTM domain, calculate mass-weighted bin kinetic temperature as 1.202723013814228*sum(m*|v-vCOM|^2)/(3*N-3), after subtracting each bin's mass-weighted COM velocity.",
+  "minimum_bin_atoms": 10,
+  "invalid_bins": "Bins with fewer than 10 atoms or zero thermal velocity variance are invalid; their atoms are gray. No vacuum interpolation is performed.",
+  "fixed_atoms": "The fixed Ti3SiC2 backbone and Ag atoms below z=20 Å are colored at the model's 300 K baseline because they have no thermal velocities.",
+  "temperature_range_K": [
+    150.0,
+    6500.0
+  ],
+  "frame_timing": "0 ps uses original atoms.data at the 300 K baseline; later times use exact frame_{time_ps*2000}.dump.gz snapshots validated against each checkpoint's LAMMPS step offset.",
+  "spray_and_vacuum": "All atoms in each trajectory frame are rendered at their original coordinates, including atoms above the Ag surface and the vacuum region to z=300 Å.",
+  "outputs": [
+    "Ag_temperature_atomic_Tl_3D_0_40ps.png",
+    "Ag_temperature_atomic_Tl_3D_0_40ps.pdf",
+    "Ag_temperature_atomic_Tl_3D_0_40ps_600dpi.tif",
+    "temperature_atomic_Tl_3D_0_40ps_audit.csv"
+  ],
+  "source_data_root": "/workspace/heat-pair-restart-20261215",
+  "source_data_root_environment_variable": "AG_TTM_DATA_ROOT"
+}
