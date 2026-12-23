@@ -114,10 +114,18 @@ def prepare_pair(images: tuple[Image.Image, Image.Image]) -> tuple[Image.Image, 
 
 
 def main() -> None:
-    source_images: list[tuple[Image.Image, Image.Image]] = []
+    raw_images: list[tuple[Image.Image, Image.Image]] = []
     for _, filename in TIMES:
         path = SOURCE / filename
-        source_images.append((model_half(path, False), model_half(path, True)))
+        raw_images.append((model_half(path, False), model_half(path, True)))
+
+    # The user identified these two cells as crossed in the previous sheet:
+    # the 30.19 ps Micro slot held the 40.56 ps Nano image, and vice versa.
+    source_images = [
+        (raw_images[0][0], raw_images[1][0]),
+        (raw_images[0][1], raw_images[1][1]),
+        *raw_images[2:],
+    ]
 
     source_images = [prepare_pair(pair) for pair in source_images]
     canvas_w = LEFT + len(TIMES) * PANEL_W + (len(TIMES) - 1) * GAP_X + RIGHT
