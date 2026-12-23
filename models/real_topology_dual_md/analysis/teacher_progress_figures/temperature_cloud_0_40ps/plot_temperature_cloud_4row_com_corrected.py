@@ -210,7 +210,7 @@ def main() -> None:
             row_label,
             ha="left",
             va="center",
-            fontproperties=base.f_bold(11),
+            fontproperties=base.f_bold(16),
             color="#176a9a",
         )
 
@@ -218,7 +218,7 @@ def main() -> None:
     fig.suptitle(
         "Ag–Ti3SiC2 三维局部温度场演化（0–30 ps）",
         y=0.982,
-        fontproperties=base.f_bold(20),
+        fontproperties=base.f_bold(25),
         color="#17212b",
     )
     fig.text(
@@ -227,17 +227,17 @@ def main() -> None:
         "0、5、10、15、20、25、30 ps · Ag 局部热运动温度 · 统一色标",
         ha="center",
         va="center",
-        fontproperties=base.f_regular(10),
+        fontproperties=base.f_regular(13),
         color="#34414d",
     )
 
     colorbar_axis = fig.add_axes((0.925, 0.20, 0.017, 0.62))
     scalar = ScalarMappable(norm=norm, cmap=cmap)
     colorbar = fig.colorbar(scalar, cax=colorbar_axis, orientation="vertical")
-    colorbar.set_label("Ag 局部热运动温度 (K)", fontproperties=base.f_bold(11), labelpad=10, color="#17212b")
+    colorbar.set_label("Ag 局部热运动温度 (K)", fontproperties=base.f_bold(14), labelpad=12, color="#17212b")
     ticks = [vmin, *[tick for tick in (1000, 2000, 3000) if vmin < tick < vmax], vmax]
     colorbar.set_ticks(ticks)
-    colorbar.ax.tick_params(labelsize=9, length=3, pad=3)
+    colorbar.ax.tick_params(labelsize=12, length=4, pad=5)
 
     stem = "Ag_temperature_3D_4rows_COM_corrected_0_30ps"
     png_path = OUT_DIR / f"{stem}.png"

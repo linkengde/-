@@ -390,12 +390,12 @@ def render_panel(model: str, time_ps: int, ids_sorted: np.ndarray, temp_sorted: 
 
     with Image.open(raw) as source:
         source = source.convert("RGB")
-        header_h = 78
+        header_h = 106
         panel = Image.new("RGB", (source.width, source.height + header_h), "white")
         panel.paste(source, (0, header_h))
         draw = ImageDraw.Draw(panel)
-        font = ImageFont.truetype(BOLD_FONT, 36)
-        draw.text((40, 14), f"{MODEL_LABELS[model]}    {time_ps} ps", font=font, fill=(35, 45, 55))
+        font = ImageFont.truetype(BOLD_FONT, 54)
+        draw.text((40, 18), f"{MODEL_LABELS[model]}    {time_ps} ps", font=font, fill=(25, 35, 45))
         panel.save(target, dpi=(600, 600), optimize=True)
     raw.unlink(missing_ok=True)
 
