@@ -53,7 +53,7 @@ KINETIC_TO_K = 1.202723013814228  # amu*(Å/ps)^2 to K
 SKELETON_NEARBY_AG_COUNT = 8
 SKELETON_NEARBY_AG_CUTOFF_A = 10.0
 PARTICLE_RADIUS_A = 0.72
-PANEL_SIZE = (1200, 1050)
+PANEL_SIZE = (1600, 1400)
 VIEW_VECTOR = np.array((0.52, -0.71, 0.48), dtype=float)
 VIEW_VECTOR /= np.linalg.norm(VIEW_VECTOR)
 REGULAR_FONT = "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"
@@ -368,9 +368,7 @@ def render_panel(model: str, time_ps: int, ids_sorted: np.ndarray, temp_sorted: 
             data=np.where(valid, 0.12, 0.35).astype(np.float32),
         )
         if data.cell is not None:
-            data.cell.vis.enabled = True
-            data.cell.vis.line_width = 1.0
-            data.cell.vis.rendering_color = (0.73, 0.77, 0.80)
+            data.cell.vis.enabled = False
 
     pipeline.modifiers.append(PythonModifier(function=assign_temperature))
     pipeline.compute()
