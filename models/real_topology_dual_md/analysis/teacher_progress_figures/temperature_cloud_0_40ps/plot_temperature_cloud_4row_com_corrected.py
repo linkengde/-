@@ -22,23 +22,53 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.cm import ScalarMappable
-from matplotlib.patches import Patch
 from matplotlib.colors import Normalize
 
 import plot_temperature_atomic_tl_3d_0_40ps as base
+
+base.MODEL_LABELS = {"B": "纳米", "M3_star": "微米"}
 
 
 TIMES_EARLY = (0, 5, 10, 15)
 TIMES_LATE = (20, 25, 30)
 ROWS = (
-    ("B", TIMES_EARLY, "纳米 B · 0–15 ps"),
-    ("M3_star", TIMES_EARLY, "微米 M3* · 0–15 ps"),
-    ("B", TIMES_LATE, "纳米 B · 20–30 ps"),
-    ("M3_star", TIMES_LATE, "微米 M3* · 20–30 ps"),
+    ("B", TIMES_EARLY, "纳米"),
+    ("M3_star", TIMES_EARLY, "微米"),
+    ("B", TIMES_LATE, "纳米"),
+    ("M3_star", TIMES_LATE, "微米"),
 )
 OUT_DIR = HERE / "temperature_cloud_4row_com_corrected_0_30ps"
 PANELS_DIR = OUT_DIR / "panels"
 COLOR_MAX_K = 3000.0
+
+
+def fill_missing_display_temperature(
+    positions: np.ndarray,
+    temperature: np.ndarray,
+) -> tuple[np.ndarray, int]:
+    """Color existing atoms with the nearest valid local-temperature sample.
+
+    This is a rendering-only nearest-neighbor estimate for atoms that fall in
+    an under-populated 10 Å bin. It adds no points to empty space and does not
+    replace the unfilled measurements reported in the audit table.
+    """
+    result = temperature.copy()
+    missing = ~np.isfinite(result)
+    valid = ~missing
+    if not missing.any():
+        return result, 0
+    if not valid.any():
+        raise RuntimeError("No valid local temperature samples are available for display")
+
+    valid_xyz = positions[valid].copy()
+    query_xyz = positions[missing].copy()
+    valid_xyz[:, :2] %= base.XY_LENGTH_A
+    query_xyz[:, :2] %= base.XY_LENGTH_A
+    # x/y are periodic; the large z period keeps the open surface nonperiodic.
+    tree = base.cKDTree(valid_xyz, boxsize=(base.XY_LENGTH_A, base.XY_LENGTH_A, 1.0e6))
+    _, nearest = tree.query(query_xyz, k=1, workers=-1)
+    result[missing] = result[valid][nearest]
+    return result, int(missing.sum())
 
 
 def prepare_frame(model: str, time_ps: int, offset: int, masses: dict[int, float]):
@@ -61,23 +91,27 @@ def prepare_frame(model: str, time_ps: int, offset: int, masses: dict[int, float
         types, positions, temperature
     )
     diagnostics.update(skeleton_proxy)
+    measured_finite = np.isfinite(temperature)
+    display_temperature, interpolated_atoms = fill_missing_display_temperature(
+        positions, temperature
+    )
     order = np.argsort(ids)
     ids_sorted = ids[order]
-    temperature_sorted = temperature[order]
+    temperature_sorted = display_temperature[order]
 
-    ag_mask = (types == 4) & np.isfinite(temperature)
-    skeleton_mask = (types >= 1) & (types <= 3) & np.isfinite(temperature)
-    valid = np.isfinite(temperature)
+    ag_mask = (types == 4) & measured_finite
+    skeleton_mask = (types >= 1) & (types <= 3) & measured_finite
     ag_values = temperature[ag_mask]
     skeleton_values = temperature[skeleton_mask]
-    values = temperature[valid]
+    values = display_temperature[np.isfinite(display_temperature)]
     summary = {
         "model": model,
         "time_ps": time_ps,
         "dump_step": diagnostics["dump_step"],
         "atom_count": int(len(ids)),
-        "valid_temperature_atoms": int(valid.sum()),
-        "invalid_temperature_atoms": int((~valid).sum()),
+        "valid_temperature_atoms": int(measured_finite.sum()),
+        "invalid_temperature_atoms": int((~measured_finite).sum()),
+        "display_nearest_temperature_estimates": interpolated_atoms,
         "Ag_valid_atoms": int(ag_mask.sum()),
         "Ag_mean_K": float(np.mean(ag_values)) if ag_values.size else math.nan,
         "Ag_min_K": float(np.min(ag_values)) if ag_values.size else math.nan,
@@ -129,7 +163,8 @@ def main() -> None:
 
     if not (np.isfinite(minimum) and np.isfinite(maximum)):
         raise RuntimeError("No finite local temperatures were calculated")
-    vmin = max(0.0, math.floor(minimum / 50.0) * 50.0)
+    # The requested display range uses the simulation's 300 K baseline.
+    vmin = 300.0
     vmax = COLOR_MAX_K
     if vmax <= vmin:
         raise RuntimeError(f"Requested color maximum {vmax:g} K is not above data-derived minimum {vmin:g} K")
@@ -204,23 +239,6 @@ def main() -> None:
     colorbar.set_ticks(ticks)
     colorbar.ax.tick_params(labelsize=9, length=3, pad=3)
 
-    fig.legend(
-        handles=[Patch(facecolor=base.INVALID_COLOR, edgecolor="none", label="灰色：无有效局部温度")],
-        loc="lower center",
-        bbox_to_anchor=(0.5, 0.042),
-        frameon=False,
-        prop=base.f_regular(9),
-    )
-    fig.text(
-        0.5,
-        0.018,
-        "Ag 温度按 10 Å 分箱并扣除箱内质心漂移；固定骨架按邻近 Ag 温度着色（显示代理）；0 ps 为 300 K 基线；超过 3000 K 显示为红色。",
-        ha="center",
-        va="center",
-        fontproperties=base.f_regular(8.5),
-        color="#34414d",
-    )
-
     stem = "Ag_temperature_3D_4rows_COM_corrected_0_30ps"
     png_path = OUT_DIR / f"{stem}.png"
     pdf_path = OUT_DIR / f"{stem}.pdf"
@@ -256,10 +274,16 @@ def main() -> None:
             "The Ti3SiC2 skeleton is fixed and has no kinetic temperature. Its displayed value is the "
             "inverse-square-distance-weighted temperature of up to 8 nearest valid Ag atoms within 10 Å."
         ),
+        "missing_temperature_display_mapping": (
+            "Atoms without a valid measured local temperature (under-populated spatial bin or no Ag "
+            "within the skeleton proxy cutoff) are colored using the nearest atom with a valid local "
+            "temperature. This rendering-only estimate applies only at existing atom positions; no "
+            "vacuum points are created. Raw measured valid/invalid counts remain in the audit CSV."
+        ),
         "initial_frame": "The 0 ps atoms.data has no velocities; all atoms use the 300 K baseline for display.",
         "color_scale_K": [vmin, vmax],
         "observed_display_temperature_range_K": [minimum, maximum],
-        "color_scale_selection": "The lower bound is derived from the selected displayed values and rounded down to 50 K. The upper bound is fixed at the user's requested 4000 K; Normalize(clip=True) saturates larger values at the top red color.",
+        "color_scale_selection": "The lower bound is fixed at the 300 K base temperature. The upper bound is fixed at the user's requested 3000 K; Normalize(clip=True) saturates values below 300 K or above 3000 K at the corresponding endpoint color.",
         "Ag_atoms_above_color_max": int(sum(int(row["Ag_atoms_above_color_max"]) for row in summaries)),
         "color_map_shared_with_colorbar": True,
         "minimum_atoms_per_velocity_bin": base.MIN_BIN_ATOMS,
