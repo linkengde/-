@@ -15,9 +15,9 @@ OUTPUT_PNG = HERE / "Ag_sputter_detachment_teacher_onepage.png"
 OUTPUT_PDF = HERE / "Ag_sputter_detachment_teacher_onepage.pdf"
 
 TIMES = (
-    # The user corrected these two source pair assignments.
-    ("30.19 ps", "脱耦_纳米微米对照_2.png"),
-    ("40.56 ps", "脱耦_纳米微米对照_1.png"),
+    # Match the left/right order in the user's correct Nano and Micro PDFs.
+    ("30.19 ps", "脱耦_纳米微米对照_1.png"),
+    ("40.56 ps", "脱耦_纳米微米对照_2.png"),
     ("51.6 ps", "早期喷溅_纳米微米对照_1.png"),
     ("65.1 ps", "早期喷溅_纳米微米对照_2.png"),
     ("100 ps", "100ps喷溅对比_纳米微米.png"),
