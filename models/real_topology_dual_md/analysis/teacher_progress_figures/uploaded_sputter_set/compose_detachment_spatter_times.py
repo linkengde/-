@@ -23,19 +23,20 @@ TIMES = (
     ("100 ps", "100ps喷溅对比_纳米微米.png"),
 )
 
-PANEL_W = 1100
-CORE_DISPLAY_W = 360
-LEFT = 190
-RIGHT = 80
-GAP_X = 28
-HEADER_H = 245
-GAP_Y = 42
-BOTTOM = 54
+EXPORT_SCALE = 2
+PANEL_W = 1100 * EXPORT_SCALE
+CORE_DISPLAY_W = 360 * EXPORT_SCALE
+LEFT = 190 * EXPORT_SCALE
+RIGHT = 80 * EXPORT_SCALE
+GAP_X = 28 * EXPORT_SCALE
+HEADER_H = 245 * EXPORT_SCALE
+GAP_Y = 42 * EXPORT_SCALE
+BOTTOM = 54 * EXPORT_SCALE
 
 
 def font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont:
     name = "NotoSansCJK-Bold.ttc" if bold else "NotoSansCJK-Regular.ttc"
-    return ImageFont.truetype(f"/usr/share/fonts/opentype/noto/{name}", size=size, index=0)
+    return ImageFont.truetype(f"/usr/share/fonts/opentype/noto/{name}", size=size * EXPORT_SCALE, index=0)
 
 
 def model_half(path: Path, is_micro: bool) -> Image.Image:
@@ -103,18 +104,18 @@ def prepare_all_pairs(
             max_scaled_width = max(max_scaled_width, size[0])
             max_scaled_height = max(max_scaled_height, size[1])
 
-    if max_scaled_width > PANEL_W - 70:
+    if max_scaled_width > PANEL_W - 70 * EXPORT_SCALE:
         raise ValueError("The common model scale does not fit the panel width")
-    panel_h = max(1800, max_scaled_height + 80)
+    panel_h = max(1800 * EXPORT_SCALE, max_scaled_height + 80 * EXPORT_SCALE)
 
     panels: list[Image.Image] = []
     for image, box, size in specs:
         crop = image.crop(box).resize(size, Image.Resampling.LANCZOS)
         panel = Image.new("RGB", (PANEL_W, panel_h), "white")
         x = (PANEL_W - crop.width) // 2
-        y = panel_h - crop.height - 35
+        y = panel_h - crop.height - 35 * EXPORT_SCALE
         panel.paste(crop, (x, y))
-        ImageDraw.Draw(panel).rectangle((1, 1, PANEL_W - 2, panel_h - 2), outline="#dce6ed", width=2)
+        ImageDraw.Draw(panel).rectangle((1, 1, PANEL_W - 2, panel_h - 2), outline="#dce6ed", width=2 * EXPORT_SCALE)
         panels.append(panel)
     paired_panels = [tuple(panels[i:i + 2]) for i in range(0, len(panels), 2)]
     return paired_panels, panel_h
@@ -144,13 +145,13 @@ def main() -> None:
     title = "脱耦和喷溅形貌对照"
     title_font = font(76, True)
     title_box = draw.textbbox((0, 0), title, font=title_font)
-    draw.text(((canvas_w - (title_box[2] - title_box[0])) / 2, 20), title, fill="#1b2934", font=title_font)
+    draw.text(((canvas_w - (title_box[2] - title_box[0])) / 2, 20 * EXPORT_SCALE), title, fill="#1b2934", font=title_font)
 
     time_font = font(52, True)
     for column, (time_label, _) in enumerate(TIMES):
         x = LEFT + column * (PANEL_W + GAP_X)
         box = draw.textbbox((0, 0), time_label, font=time_font)
-        draw.text((x + (PANEL_W - (box[2] - box[0])) / 2, 142), time_label, fill="#24313a", font=time_font)
+        draw.text((x + (PANEL_W - (box[2] - box[0])) / 2, 142 * EXPORT_SCALE), time_label, fill="#24313a", font=time_font)
 
     row_labels = (("纳米", 0), ("微米", 1))
     for label, row in row_labels:
@@ -167,8 +168,8 @@ def main() -> None:
             canvas.paste(image, (x, y))
 
     canvas.save(OUTPUT_PNG, optimize=True)
-    canvas.save(OUTPUT_PDF, "PDF", resolution=300.0)
-    print(f"wrote {OUTPUT_PNG} and {OUTPUT_PDF} ({canvas_w}x{canvas_h}); common scaffold width={CORE_DISPLAY_W}px; panel height={panel_h}px")
+    canvas.save(OUTPUT_PDF, "PDF", resolution=300.0 * EXPORT_SCALE)
+    print(f"wrote {OUTPUT_PNG} and {OUTPUT_PDF} ({canvas_w}x{canvas_h}); common scaffold width={CORE_DISPLAY_W}px; panel height={panel_h}px; PDF={300 * EXPORT_SCALE} dpi")
 
 
 if __name__ == "__main__":
