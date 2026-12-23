@@ -37,6 +37,7 @@ AG_TYPE = 4
 AG_CLUSTER_CUTOFF_A = 4.0
 SPUTTER_REFERENCE_Z_A = 210.0
 MIN_DROPLET_ATOMS = 10
+USER_COLOR_MAX_K = 10000.0
 XY_PERIOD_A = base.XY_LENGTH_A
 Z_TREE_PERIOD_A = 10000.0
 Z_TREE_OFFSET_A = Z_TREE_PERIOD_A / 2.0
@@ -314,7 +315,8 @@ def write_csv(path: Path, rows: list[dict]) -> None:
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     offsets = render.load_offsets()
-    frames, summaries, droplet_rows, color_max, p9995, observed_max = prepare_temperatures(offsets)
+    frames, summaries, droplet_rows, _data_derived_color_max, p9995, observed_max = prepare_temperatures(offsets)
+    color_max = USER_COLOR_MAX_K
     cmap = base.make_colormap()
     full_outputs = render.compose_version(
         "full", {"center_z": 760.0, "half_height": 850.0}, frames, color_max, cmap
@@ -335,9 +337,10 @@ def main() -> None:
         "renderer": "OVITO OpenGLRenderer using Mesa Lavapipe software Vulkan driver; white background, no shadows or simulation box edges",
         "temperature_color_scale_K": [render.COLOR_MIN_K, color_max],
         "color_scale_upper_selection": {
-            "basis": "pooled p99.95 over valid local lattice temperatures, detached-droplet internal temperatures and mapped skeleton values; rounded upward to 1000 K",
+            "basis": "fixed at the requested 10000 K for visual comparison; data-derived pooled p99.95 is recorded for reference",
             "pooled_p99_95_K": p9995,
             "observed_max_K": observed_max,
+            "values_above_color_max": "clipped to red in the rendering; original temperature values are preserved in the CSV files",
         },
         "saved_trajectory_time_mapping": [
             {"requested_time_label": label, "source_snapshot_ps": frame} for label, frame in TIMES
