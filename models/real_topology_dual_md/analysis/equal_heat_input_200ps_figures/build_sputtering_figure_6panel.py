@@ -82,13 +82,14 @@ def main() -> None:
         model_column = "模型"
         for model in ("纳米 B", "微米 M3*"):
             rows = source[source[model_column] == model].sort_values(time_column)
+            rows = rows[rows[time_column] <= 100]
             ax.plot(
                 rows[time_column], rows[column], "-", lw=1.9,
                 color=COLORS[model], label=DISPLAY_NAMES[model],
             )
 
     for ax, (_column, ylabel, title) in zip(axes, panels):
-        ax.set(title=title, xlabel="时间（ps）", ylabel=ylabel, xlim=(0, 200))
+        ax.set(title=title, xlabel="时间（ps）", ylabel=ylabel, xlim=(0, 100))
         ax.grid(alpha=0.25)
         ax.legend(loc="upper left")
 
@@ -102,24 +103,12 @@ def main() -> None:
         bbox={"facecolor": "white", "alpha": 0.9, "edgecolor": "none"},
     )
 
-    # 在最高位置面板直接注明 100 ps 对照值，突出本次纠正的比较结果。
-    at_100 = max_z[max_z["时间_ps"] == 100].set_index("模型")
-    b_z = float(at_100.loc["纳米 B", "ag_max_z_A"])
-    m3_z = float(at_100.loc["微米 M3*", "ag_max_z_A"])
-    axes[3].text(
-        0.98, 0.97,
-        f"100 ps：纳米 {b_z:.2f} Å；微米 {m3_z:.2f} Å；纳米高 {b_z-m3_z:.2f} Å",
-        transform=axes[3].transAxes, ha="right", va="top", fontsize=9.5,
-        bbox={"facecolor": "white", "alpha": 0.92, "edgecolor": "none"},
-    )
-
-    fig.suptitle("Ag 表面脱离与喷溅候选统计（0–200 ps）", fontsize=15)
+    fig.suptitle("Ag 表面脱离与喷溅候选统计（0–100 ps）", fontsize=15)
     fig.savefig(PNG, dpi=600, bbox_inches="tight")
     fig.savefig(PDF, bbox_inches="tight")
     fig.savefig(TIFF, dpi=600, bbox_inches="tight", pil_kwargs={"compression": "tiff_lzw"})
     plt.close(fig)
     print(f"已输出：{PNG}\n已输出：{PDF}\n已输出：{TIFF}")
-    print(f"100 ps Ag zmax: 纳米 B={b_z:.6f} Å, 微米 M3*={m3_z:.6f} Å, delta={b_z-m3_z:.6f} Å")
 
 
 if __name__ == "__main__":
