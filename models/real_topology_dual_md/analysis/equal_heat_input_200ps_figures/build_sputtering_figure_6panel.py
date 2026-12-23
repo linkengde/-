@@ -82,14 +82,14 @@ def main() -> None:
         model_column = "模型"
         for model in ("纳米 B", "微米 M3*"):
             rows = source[source[model_column] == model].sort_values(time_column)
-            rows = rows[rows[time_column] <= 100]
+            rows = rows[rows[time_column] <= 150]
             ax.plot(
                 rows[time_column], rows[column], "-", lw=1.9,
                 color=COLORS[model], label=DISPLAY_NAMES[model],
             )
 
     for ax, (_column, ylabel, title) in zip(axes, panels):
-        ax.set(title=title, xlabel="时间（ps）", ylabel=ylabel, xlim=(0, 100))
+        ax.set(title=title, xlabel="时间（ps）", ylabel=ylabel, xlim=(0, 150))
         ax.grid(alpha=0.25)
         ax.legend(loc="upper left")
 
@@ -103,7 +103,7 @@ def main() -> None:
         bbox={"facecolor": "white", "alpha": 0.9, "edgecolor": "none"},
     )
 
-    fig.suptitle("Ag 表面脱离与喷溅候选统计（0–100 ps）", fontsize=15)
+    fig.suptitle("Ag 表面脱离与喷溅候选统计（0–150 ps）", fontsize=15)
     fig.savefig(PNG, dpi=600, bbox_inches="tight")
     fig.savefig(PDF, bbox_inches="tight")
     fig.savefig(TIFF, dpi=600, bbox_inches="tight", pil_kwargs={"compression": "tiff_lzw"})
