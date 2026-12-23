@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render a four-row, COM-corrected 0–40 ps local temperature comparison."""
+"""Render a four-row, COM-corrected 0–30 ps local temperature comparison."""
 
 from __future__ import annotations
 
@@ -29,17 +29,16 @@ import plot_temperature_atomic_tl_3d_0_40ps as base
 
 
 TIMES_EARLY = (0, 5, 10, 15)
-TIMES_LATE = (20, 25, 30, 40)
+TIMES_LATE = (20, 25, 30)
 ROWS = (
     ("B", TIMES_EARLY, "纳米 B · 0–15 ps"),
     ("M3_star", TIMES_EARLY, "微米 M3* · 0–15 ps"),
-    ("B", TIMES_LATE, "纳米 B · 20–40 ps"),
-    ("M3_star", TIMES_LATE, "微米 M3* · 20–40 ps"),
+    ("B", TIMES_LATE, "纳米 B · 20–30 ps"),
+    ("M3_star", TIMES_LATE, "微米 M3* · 20–30 ps"),
 )
-OUT_DIR = HERE / "temperature_cloud_4row_com_corrected_0_40ps"
+OUT_DIR = HERE / "temperature_cloud_4row_com_corrected_0_30ps"
 PANELS_DIR = OUT_DIR / "panels"
-PARTICLE_SIZE = base.PANEL_SIZE
-COLOR_MAX_K = 4000.0
+COLOR_MAX_K = 3000.0
 
 
 def prepare_frame(model: str, time_ps: int, offset: int, masses: dict[int, float]):
@@ -83,7 +82,7 @@ def prepare_frame(model: str, time_ps: int, offset: int, masses: dict[int, float
         "Ag_mean_K": float(np.mean(ag_values)) if ag_values.size else math.nan,
         "Ag_min_K": float(np.min(ag_values)) if ag_values.size else math.nan,
         "Ag_max_K": float(np.max(ag_values)) if ag_values.size else math.nan,
-        "Ag_atoms_above_4000K": int(np.count_nonzero(ag_values > COLOR_MAX_K)),
+        "Ag_atoms_above_color_max": int(np.count_nonzero(ag_values > COLOR_MAX_K)),
         "skeleton_proxy_atoms": int(skeleton_mask.sum()),
         "skeleton_proxy_mean_K": float(np.mean(skeleton_values)) if skeleton_values.size else math.nan,
         "all_display_min_K": float(np.min(values)) if values.size else math.nan,
@@ -156,13 +155,20 @@ def main() -> None:
                 base.render_panel(model, time_ps, ids, temperature, norm, cmap, target)
                 print(f"rendered {model} {time_ps:02d} ps", flush=True)
 
-    fig, axes = plt.subplots(4, 4, figsize=(19.0, 16.0), facecolor="white")
+    fig = plt.figure(figsize=(19.0, 16.0), facecolor="white")
+    grid = fig.add_gridspec(4, 8)
+    row_axes = []
     for row_index, (model, times, row_label) in enumerate(ROWS):
-        for column_index, time_ps in enumerate(times):
+        columns = (0, 2, 4, 6) if len(times) == 4 else (1, 3, 5)
+        axes = []
+        for column_index, (time_ps, start_column) in enumerate(zip(times, columns)):
+            axis = fig.add_subplot(grid[row_index, start_column : start_column + 2])
             panel = plt.imread(panel_paths[(model, time_ps)])
-            axes[row_index, column_index].imshow(panel)
-            axes[row_index, column_index].set_axis_off()
-        label_axis = axes[row_index, 0].get_position()
+            axis.imshow(panel)
+            axis.set_axis_off()
+            axes.append(axis)
+        row_axes.append(axes)
+        label_axis = axes[0].get_position()
         fig.text(
             0.006,
             label_axis.y0 + label_axis.height / 2.0,
@@ -175,7 +181,7 @@ def main() -> None:
 
     fig.subplots_adjust(left=0.09, right=0.90, bottom=0.075, top=0.91, wspace=0.012, hspace=0.025)
     fig.suptitle(
-        "Ag–Ti3SiC2 三维局部温度场演化",
+        "Ag–Ti3SiC2 三维局部温度场演化（0–30 ps）",
         y=0.982,
         fontproperties=base.f_bold(20),
         color="#17212b",
@@ -183,7 +189,7 @@ def main() -> None:
     fig.text(
         0.5,
         0.949,
-        "0、5、10、15、20、25、30、40 ps · Ag 局部热运动温度 · 统一色标",
+        "0、5、10、15、20、25、30 ps · Ag 局部热运动温度 · 统一色标",
         ha="center",
         va="center",
         fontproperties=base.f_regular(10),
@@ -208,14 +214,14 @@ def main() -> None:
     fig.text(
         0.5,
         0.018,
-        "Ag 温度按 10 Å 分箱并扣除箱内质心漂移；固定骨架按邻近 Ag 温度着色（显示代理）；0 ps 为 300 K 基线；超过 4000 K 显示为红色。",
+        "Ag 温度按 10 Å 分箱并扣除箱内质心漂移；固定骨架按邻近 Ag 温度着色（显示代理）；0 ps 为 300 K 基线；超过 3000 K 显示为红色。",
         ha="center",
         va="center",
         fontproperties=base.f_regular(8.5),
         color="#34414d",
     )
 
-    stem = "Ag_temperature_3D_4rows_COM_corrected_0_40ps"
+    stem = "Ag_temperature_3D_4rows_COM_corrected_0_30ps"
     png_path = OUT_DIR / f"{stem}.png"
     pdf_path = OUT_DIR / f"{stem}.pdf"
     tif_path = OUT_DIR / f"{stem}_600dpi.tif"
@@ -254,7 +260,7 @@ def main() -> None:
         "color_scale_K": [vmin, vmax],
         "observed_display_temperature_range_K": [minimum, maximum],
         "color_scale_selection": "The lower bound is derived from the selected displayed values and rounded down to 50 K. The upper bound is fixed at the user's requested 4000 K; Normalize(clip=True) saturates larger values at the top red color.",
-        "Ag_atoms_above_color_max": int(sum(int(row["Ag_atoms_above_4000K"]) for row in summaries)),
+        "Ag_atoms_above_color_max": int(sum(int(row["Ag_atoms_above_color_max"]) for row in summaries)),
         "color_map_shared_with_colorbar": True,
         "minimum_atoms_per_velocity_bin": base.MIN_BIN_ATOMS,
         "bin_width_A": base.BIN_STEP_A,
