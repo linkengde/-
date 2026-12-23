@@ -15,18 +15,19 @@ OUTPUT_PNG = HERE / "Ag_sputter_detachment_teacher_onepage.png"
 OUTPUT_PDF = HERE / "Ag_sputter_detachment_teacher_onepage.pdf"
 
 TIMES = (
-    ("30.19 ps", "脱耦_纳米微米对照_1.png"),
-    ("40.56 ps", "脱耦_纳米微米对照_2.png"),
+    # The user corrected these two source pair assignments.
+    ("30.19 ps", "脱耦_纳米微米对照_2.png"),
+    ("40.56 ps", "脱耦_纳米微米对照_1.png"),
     ("51.6 ps", "早期喷溅_纳米微米对照_1.png"),
     ("65.1 ps", "早期喷溅_纳米微米对照_2.png"),
     ("100 ps", "100ps喷溅对比_纳米微米.png"),
 )
 
-PANEL_W = 900
-PANEL_H = 900
+PANEL_W = 1100
+PANEL_H = 1800
 LEFT = 190
 RIGHT = 80
-GAP_X = 26
+GAP_X = 28
 HEADER_H = 245
 GAP_Y = 42
 BOTTOM = 54
@@ -45,45 +46,67 @@ def model_half(path: Path, is_micro: bool) -> Image.Image:
 
 def content_box(image: Image.Image) -> tuple[int, int, int, int]:
     arr = np.asarray(image)
-    # The 3D atom colors and yellow markers are saturated or dark; this excludes
-    # the pale card outlines while keeping the entire original model and spray.
-    rgb_max = arr.max(axis=2)
-    rgb_min = arr.min(axis=2)
-    mask = ((rgb_max - rgb_min) > 38) | (rgb_min < 175)
+    r, g, b = arr[:, :, 0], arr[:, :, 1], arr[:, :, 2]
+    dark = (r < 155) & (g < 165) & (b < 175)
+    blue = (b > r + 35) & (g > r + 12) & (b < 250)
+    orange = (r > g + 38) & (g > b + 12) & (g < 240)
+    yellow = (r > 145) & (g > 100) & (b < 155)
+    mask = dark | blue | orange | yellow
     mask[:420, :] = False
     mask[1850:, :] = False
+    mask[:, :250] = False
+    mask[:, 1850:] = False
     ys, xs = np.where(mask)
     if len(xs) == 0:
         raise ValueError("Could not locate the model in a source panel")
     return int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1
 
 
-def shared_crop(images: list[Image.Image]) -> tuple[int, int, int, int]:
-    boxes = [content_box(image) for image in images]
-    x0 = min(box[0] for box in boxes)
-    y0 = min(box[1] for box in boxes)
-    x1 = max(box[2] for box in boxes)
-    y1 = max(box[3] for box in boxes)
-    pad_x = int((x1 - x0) * 0.12)
-    pad_y = int((y1 - y0) * 0.09)
-    x0, y0, x1, y1 = x0 - pad_x, y0 - pad_y, x1 + pad_x, y1 + pad_y
-
-    # Every snapshot receives the same crop, scale, and camera framing.
-    desired = PANEL_W / PANEL_H
-    width, height = x1 - x0, y1 - y0
-    if width / height < desired:
-        width = int(height * desired + 0.5)
-    else:
-        height = int(width / desired + 0.5)
-    center_x, center_y = (x0 + x1) / 2, (y0 + y1) / 2
-    return round(center_x - width / 2), round(center_y - height / 2), round(center_x + width / 2), round(center_y + height / 2)
+def core_width(image: Image.Image) -> int:
+    """Measure the dense dark scaffold/body, excluding the sparse spray plume."""
+    arr = np.asarray(image)
+    r, g, b = arr[:, :, 0], arr[:, :, 1], arr[:, :, 2]
+    mask = (r < 80) & (g < 90) & (b < 105)
+    mask[:1000, :] = False
+    mask[1800:, :] = False
+    mask[:, :250] = False
+    mask[:, 1850:] = False
+    ys, xs = np.where(mask)
+    if len(xs) == 0:
+        raise ValueError("Could not locate the dense model body in a source panel")
+    return int(xs.max()) + 1 - int(xs.min())
 
 
-def panel_image(image: Image.Image, crop: tuple[int, int, int, int]) -> Image.Image:
-    x0, y0, x1, y1 = crop
-    tile = Image.new("RGB", (x1 - x0, y1 - y0), "white")
-    tile.paste(image, (-x0, -y0))
-    tile = tile.resize((PANEL_W - 36, PANEL_H - 36), Image.Resampling.LANCZOS)
+def padded_box(image: Image.Image) -> tuple[int, int, int, int]:
+    x0, y0, x1, y1 = content_box(image)
+    pad_x = int((x1 - x0) * 0.08)
+    pad_y = int((y1 - y0) * 0.06)
+    return max(0, x0 - pad_x), max(0, y0 - pad_y), min(image.width, x1 + pad_x), min(image.height, y1 + pad_y)
+
+
+def prepare_pair(images: tuple[Image.Image, Image.Image]) -> tuple[Image.Image, Image.Image]:
+    boxes = (padded_box(images[0]), padded_box(images[1]))
+    body_widths = (core_width(images[0]), core_width(images[1]))
+    target_body_width = max(body_widths)
+    normalizers = (target_body_width / body_widths[0], target_body_width / body_widths[1])
+    crop_sizes = tuple((box[2] - box[0], box[3] - box[1]) for box in boxes)
+    max_scaled_w = max(size[0] * scale for size, scale in zip(crop_sizes, normalizers))
+    max_scaled_h = max(size[1] * scale for size, scale in zip(crop_sizes, normalizers))
+    pair_fit = min((PANEL_W - 70) / max_scaled_w, (PANEL_H - 90) / max_scaled_h)
+
+    panels = []
+    for image, box, normalizer in zip(images, boxes, normalizers):
+        crop = image.crop(box)
+        scale = normalizer * pair_fit
+        size = (max(1, round(crop.width * scale)), max(1, round(crop.height * scale)))
+        crop = crop.resize(size, Image.Resampling.LANCZOS)
+        panel = Image.new("RGB", (PANEL_W, PANEL_H), "white")
+        x = (PANEL_W - crop.width) // 2
+        y = PANEL_H - crop.height - 35
+        panel.paste(crop, (x, y))
+        ImageDraw.Draw(panel).rectangle((1, 1, PANEL_W - 2, PANEL_H - 2), outline="#dce6ed", width=2)
+        panels.append(panel)
+    return panels[0], panels[1]
     panel = Image.new("RGB", (PANEL_W, PANEL_H), "white")
     panel.paste(tile, (18, 18))
     ImageDraw.Draw(panel).rectangle((1, 1, PANEL_W - 2, PANEL_H - 2), outline="#dce6ed", width=2)
@@ -96,7 +119,7 @@ def main() -> None:
         path = SOURCE / filename
         source_images.append((model_half(path, False), model_half(path, True)))
 
-    crop = shared_crop([image for pair in source_images for image in pair])
+    source_images = [prepare_pair(pair) for pair in source_images]
     canvas_w = LEFT + len(TIMES) * PANEL_W + (len(TIMES) - 1) * GAP_X + RIGHT
     canvas_h = HEADER_H + 2 * PANEL_H + GAP_Y + BOTTOM
     canvas = Image.new("RGB", (canvas_w, canvas_h), "white")
@@ -125,7 +148,7 @@ def main() -> None:
         x = LEFT + column * (PANEL_W + GAP_X)
         for row, image in enumerate((nano_image, micro_image)):
             y = HEADER_H + row * (PANEL_H + GAP_Y)
-            canvas.paste(panel_image(image, crop), (x, y))
+            canvas.paste(image, (x, y))
 
     canvas.save(OUTPUT_PNG, optimize=True)
     canvas.save(OUTPUT_PDF, "PDF", resolution=300.0)
