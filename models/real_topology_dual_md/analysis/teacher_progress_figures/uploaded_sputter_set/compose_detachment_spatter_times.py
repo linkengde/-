@@ -24,7 +24,7 @@ TIMES = (
 )
 
 PANEL_W = 1100
-PANEL_H = 1800
+CORE_DISPLAY_W = 240
 LEFT = 190
 RIGHT = 80
 GAP_X = 28
@@ -84,33 +84,40 @@ def padded_box(image: Image.Image) -> tuple[int, int, int, int]:
     return max(0, x0 - pad_x), max(0, y0 - pad_y), min(image.width, x1 + pad_x), min(image.height, y1 + pad_y)
 
 
-def prepare_pair(images: tuple[Image.Image, Image.Image]) -> tuple[Image.Image, Image.Image]:
-    boxes = (padded_box(images[0]), padded_box(images[1]))
-    body_widths = (core_width(images[0]), core_width(images[1]))
-    target_body_width = max(body_widths)
-    normalizers = (target_body_width / body_widths[0], target_body_width / body_widths[1])
-    crop_sizes = tuple((box[2] - box[0], box[3] - box[1]) for box in boxes)
-    max_scaled_w = max(size[0] * scale for size, scale in zip(crop_sizes, normalizers))
-    max_scaled_h = max(size[1] * scale for size, scale in zip(crop_sizes, normalizers))
-    pair_fit = min((PANEL_W - 70) / max_scaled_w, (PANEL_H - 90) / max_scaled_h)
+def prepare_all_pairs(
+    pairs: list[tuple[Image.Image, Image.Image]],
+) -> tuple[list[tuple[Image.Image, Image.Image]], int]:
+    """Use one scaffold scale for every model and expand cells for tall spray plumes."""
+    specs: list[tuple[Image.Image, tuple[int, int, int, int], tuple[int, int]]] = []
+    max_scaled_height = 0
+    max_scaled_width = 0
+    for pair in pairs:
+        for image in pair:
+            box = padded_box(image)
+            scale = CORE_DISPLAY_W / core_width(image)
+            size = (
+                max(1, round((box[2] - box[0]) * scale)),
+                max(1, round((box[3] - box[1]) * scale)),
+            )
+            specs.append((image, box, size))
+            max_scaled_width = max(max_scaled_width, size[0])
+            max_scaled_height = max(max_scaled_height, size[1])
 
-    panels = []
-    for image, box, normalizer in zip(images, boxes, normalizers):
-        crop = image.crop(box)
-        scale = normalizer * pair_fit
-        size = (max(1, round(crop.width * scale)), max(1, round(crop.height * scale)))
-        crop = crop.resize(size, Image.Resampling.LANCZOS)
-        panel = Image.new("RGB", (PANEL_W, PANEL_H), "white")
+    if max_scaled_width > PANEL_W - 70:
+        raise ValueError("The common model scale does not fit the panel width")
+    panel_h = max(1800, max_scaled_height + 80)
+
+    panels: list[Image.Image] = []
+    for image, box, size in specs:
+        crop = image.crop(box).resize(size, Image.Resampling.LANCZOS)
+        panel = Image.new("RGB", (PANEL_W, panel_h), "white")
         x = (PANEL_W - crop.width) // 2
-        y = PANEL_H - crop.height - 35
+        y = panel_h - crop.height - 35
         panel.paste(crop, (x, y))
-        ImageDraw.Draw(panel).rectangle((1, 1, PANEL_W - 2, PANEL_H - 2), outline="#dce6ed", width=2)
+        ImageDraw.Draw(panel).rectangle((1, 1, PANEL_W - 2, panel_h - 2), outline="#dce6ed", width=2)
         panels.append(panel)
-    return panels[0], panels[1]
-    panel = Image.new("RGB", (PANEL_W, PANEL_H), "white")
-    panel.paste(tile, (18, 18))
-    ImageDraw.Draw(panel).rectangle((1, 1, PANEL_W - 2, PANEL_H - 2), outline="#dce6ed", width=2)
-    return panel
+    paired_panels = [tuple(panels[i:i + 2]) for i in range(0, len(panels), 2)]
+    return paired_panels, panel_h
 
 
 def main() -> None:
@@ -128,9 +135,9 @@ def main() -> None:
         raw_images[4],
     ]
 
-    source_images = [prepare_pair(pair) for pair in source_images]
+    source_images, panel_h = prepare_all_pairs(source_images)
     canvas_w = LEFT + len(TIMES) * PANEL_W + (len(TIMES) - 1) * GAP_X + RIGHT
-    canvas_h = HEADER_H + 2 * PANEL_H + GAP_Y + BOTTOM
+    canvas_h = HEADER_H + 2 * panel_h + GAP_Y + BOTTOM
     canvas = Image.new("RGB", (canvas_w, canvas_h), "white")
     draw = ImageDraw.Draw(canvas)
 
@@ -147,21 +154,21 @@ def main() -> None:
 
     row_labels = (("纳米", 0), ("微米", 1))
     for label, row in row_labels:
-        y = HEADER_H + row * (PANEL_H + GAP_Y)
+        y = HEADER_H + row * (panel_h + GAP_Y)
         row_font = font(56, True)
         box = draw.textbbox((0, 0), label, font=row_font)
-        draw.text(((LEFT - (box[2] - box[0])) / 2, y + (PANEL_H - (box[3] - box[1])) / 2 - box[1]),
+        draw.text(((LEFT - (box[2] - box[0])) / 2, y + (panel_h - (box[3] - box[1])) / 2 - box[1]),
                   label, fill="#1c6e9a", font=row_font)
 
     for column, (nano_image, micro_image) in enumerate(source_images):
         x = LEFT + column * (PANEL_W + GAP_X)
         for row, image in enumerate((nano_image, micro_image)):
-            y = HEADER_H + row * (PANEL_H + GAP_Y)
+            y = HEADER_H + row * (panel_h + GAP_Y)
             canvas.paste(image, (x, y))
 
     canvas.save(OUTPUT_PNG, optimize=True)
     canvas.save(OUTPUT_PDF, "PDF", resolution=300.0)
-    print(f"wrote {OUTPUT_PNG} and {OUTPUT_PDF} ({canvas_w}x{canvas_h})")
+    print(f"wrote {OUTPUT_PNG} and {OUTPUT_PDF} ({canvas_w}x{canvas_h}); common scaffold width={CORE_DISPLAY_W}px; panel height={panel_h}px")
 
 
 if __name__ == "__main__":
