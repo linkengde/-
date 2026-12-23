@@ -44,15 +44,15 @@ def set_chinese_font() -> None:
             ).get_name()
             break
     matplotlib.rcParams["axes.unicode_minus"] = False
-    # 提高标题、坐标和图例字号，便于投影展示及论文缩放阅读。
+    # 加大中文标题、坐标与图例字号，便于展示和打印阅读。
     matplotlib.rcParams.update({
-        "font.size": 12,
-        "axes.titlesize": 15,
-        "axes.labelsize": 13,
-        "xtick.labelsize": 11,
-        "ytick.labelsize": 11,
-        "legend.fontsize": 11,
-        "lines.linewidth": 1.9,
+        "font.size": 15,
+        "axes.titlesize": 18,
+        "axes.labelsize": 16,
+        "xtick.labelsize": 14,
+        "ytick.labelsize": 14,
+        "legend.fontsize": 14,
+        "lines.linewidth": 2.2,
     })
 
 
@@ -84,7 +84,7 @@ def main() -> None:
             rows = source[source[model_column] == model].sort_values(time_column)
             rows = rows[rows[time_column] <= 150]
             ax.plot(
-                rows[time_column], rows[column], "-", lw=1.9,
+                rows[time_column], rows[column], "-", lw=2.2,
                 color=COLORS[model], label=DISPLAY_NAMES[model],
             )
 
@@ -98,12 +98,12 @@ def main() -> None:
     axes[2].axvline(40.56, color=COLORS["微米 M3*"], ls="--", lw=1.4, alpha=0.85)
     axes[2].text(
         0.98, 0.97,
-        "首次实际 TTM 脱耦：纳米 30.19 ps；微米 40.56 ps（纳米先发生，早 10.37 ps）",
-        transform=axes[2].transAxes, ha="right", va="top", fontsize=10,
+        "首次实际 TTM 脱耦：纳米 30.19 ps；微米 40.56 ps\n（纳米先发生，早 10.37 ps）",
+        transform=axes[2].transAxes, ha="right", va="top", fontsize=12,
         bbox={"facecolor": "white", "alpha": 0.9, "edgecolor": "none"},
     )
 
-    fig.suptitle("Ag 表面脱离与喷溅候选统计（0–150 ps）", fontsize=15)
+    fig.suptitle("Ag 表面脱离与喷溅候选统计（0–150 ps）", fontsize=19)
     fig.savefig(PNG, dpi=600, bbox_inches="tight")
     fig.savefig(PDF, bbox_inches="tight")
     fig.savefig(TIFF, dpi=600, bbox_inches="tight", pil_kwargs={"compression": "tiff_lzw"})
