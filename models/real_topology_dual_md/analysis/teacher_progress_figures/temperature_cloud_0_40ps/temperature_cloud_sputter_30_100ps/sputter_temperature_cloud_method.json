@@ -1,0 +1,89 @@
+{
+  "renderer": "OVITO OpenGLRenderer using Debian Mesa Lavapipe software Vulkan driver; antialiasing level 2; white background; shadows and simulation box edges omitted",
+  "fonts": {
+    "English": "Liberation Serif (Times New Roman-compatible; Times New Roman is not installed in this environment)",
+    "Chinese": "Noto Sans CJK"
+  },
+  "models": {
+    "B": "nanometer B",
+    "M3_star": "micrometer M3*"
+  },
+  "requested_time_labels_and_available_source_frames_ps": [
+    {
+      "label": "30.19 ps",
+      "source_frame_ps": 30
+    },
+    {
+      "label": "40.56 ps",
+      "source_frame_ps": 40
+    },
+    {
+      "label": "51.6 ps",
+      "source_frame_ps": 50
+    },
+    {
+      "label": "65.1 ps",
+      "source_frame_ps": 65
+    },
+    {
+      "label": "100 ps",
+      "source_frame_ps": 100
+    }
+  ],
+  "source_data_root": "/workspace/b-m3-reproduction/models/real_topology_dual_md/trajectory_dumps/snapshots_0_150ps_every_5ps",
+  "time_mapping_note": "The repository trajectory snapshots are stored every 5 ps. Each requested morphology/event time is rendered from the nearest available saved frame: 30.19→30, 40.56→40, 51.6→50, 65.1→65, and 100→100 ps. The actual source frame is also written below every requested time label and recorded in the audit CSV.",
+  "local_temperature_method": "For each model independently, Ag and mobile substrate atoms use 10 Å spatial bins. The mass-weighted local COM velocity is subtracted within each material group, then T=1.202723013814228*sum(m*|v-vCOM|^2)/(3*N-3) K. Bins with fewer than 10 atoms are invalid. This uses actual dump velocities and no electronic TTM temperature.",
+  "fixed_skeleton_display": "The fixed Ti3SiC2 skeleton has no kinetic temperature; for visualization only, each skeleton atom is assigned an inverse-square-distance-weighted average from up to 8 nearest Ag atoms within 10 Å. Atoms without reliable local data are light gray.",
+  "no_vacuum_interpolation": "Only existing atoms are rendered. No temperature voxels or particles are created in vacuum, and invalid/sparse-bin atoms are light gray.",
+  "common_temperature_color_scale_K": [
+    300.0,
+    18000.0
+  ],
+  "color_scale_upper_selection": {
+    "basis": "pooled 99.95th percentile of valid local temperature values across both models and all selected frames, rounded upward to the nearest 1000 K",
+    "pooled_p99_95_K": 17685.066379577926,
+    "observed_valid_max_K": 20720.403499566062,
+    "values_above_color_max": "clipped to red"
+  },
+  "colormap": [
+    "deep blue",
+    "blue",
+    "cyan",
+    "green",
+    "yellow",
+    "orange",
+    "red"
+  ],
+  "view": {
+    "projection": "orthographic",
+    "individual_panel_size_px": [
+      1800,
+      2200
+    ],
+    "camera_direction": [
+      0.5187306629136459,
+      -0.7082668666705549,
+      0.4788283042279808
+    ],
+    "full_plume": {
+      "center_z_A": 760.0,
+      "visible_vertical_span_A": 1700.0
+    },
+    "near_surface_zoom": {
+      "center_z_A": 350.0,
+      "visible_vertical_span_A": 900.0
+    },
+    "same_camera_for_all_models_and_times_within_each_version": true,
+    "simulation_coordinates_modified": false,
+    "simulation_box_and_axes_visible": false
+  },
+  "outputs": [
+    "Ag_sputter_temperature_cloud_full_30_100ps.png",
+    "Ag_sputter_temperature_cloud_full_30_100ps.pdf",
+    "Ag_sputter_temperature_cloud_full_30_100ps_600dpi.tif",
+    "Ag_sputter_temperature_cloud_near_surface_zoom_30_100ps.png",
+    "Ag_sputter_temperature_cloud_near_surface_zoom_30_100ps.pdf",
+    "Ag_sputter_temperature_cloud_near_surface_zoom_30_100ps_600dpi.tif",
+    "sputter_temperature_cloud_audit.csv"
+  ]
+}
