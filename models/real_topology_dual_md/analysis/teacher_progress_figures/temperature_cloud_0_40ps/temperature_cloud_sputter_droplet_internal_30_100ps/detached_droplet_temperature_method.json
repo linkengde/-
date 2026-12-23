@@ -1,0 +1,71 @@
+{
+  "renderer": "OVITO OpenGLRenderer using Mesa Lavapipe software Vulkan driver; white background, no shadows or simulation box edges",
+  "temperature_color_scale_K": [
+    300.0,
+    18000.0
+  ],
+  "color_scale_upper_selection": {
+    "basis": "pooled p99.95 over valid local lattice temperatures, detached-droplet internal temperatures and mapped skeleton values; rounded upward to 1000 K",
+    "pooled_p99_95_K": 17685.066379577926,
+    "observed_max_K": 20720.403499566062
+  },
+  "saved_trajectory_time_mapping": [
+    {
+      "requested_time_label": "30.19 ps",
+      "source_snapshot_ps": 30
+    },
+    {
+      "requested_time_label": "40.56 ps",
+      "source_snapshot_ps": 40
+    },
+    {
+      "requested_time_label": "51.6 ps",
+      "source_snapshot_ps": 50
+    },
+    {
+      "requested_time_label": "65.1 ps",
+      "source_snapshot_ps": 65
+    },
+    {
+      "requested_time_label": "100 ps",
+      "source_snapshot_ps": 100
+    }
+  ],
+  "substrate_temperature_method": "10 Å spatial bins, separated by Ag and Ti3SiC2 material groups, mass-weighted local COM velocity removed; bins with <10 atoms invalid",
+  "detached_droplet_definition": {
+    "atom_type": 4,
+    "connectivity_cutoff_A": 4.0,
+    "periodic_dimensions": "x and y periodic; z open",
+    "detached_from_substrate": "component is not the largest Ag connectivity component and has z_max > 210 Å",
+    "minimum_reliable_cluster_size_atoms": 10,
+    "smaller_detached_components": "their atoms are assigned NaN and rendered light gray"
+  },
+  "detached_droplet_temperature_method": {
+    "center_of_mass_translation_removed": true,
+    "whole_cluster_rotation_removed": true,
+    "rotation_fit": "mass-weighted rigid-body angular velocity omega = pseudoinverse(inertia tensor) times angular momentum",
+    "degrees_of_freedom": "3N - 3 - rotational inertia tensor rank",
+    "temperature_com_only_also_reported": true,
+    "temperature_assigned_for_cloud_rendering": "one scalar rotation-corrected internal temperature per droplet, assigned to its Ag atoms",
+    "com_speed_unit": "Å/ps",
+    "angular_speed_unit": "rad/ps",
+    "local_kinetic_factor_K_per_amu_A2_ps2": 1.202723013814228
+  },
+  "fixed_skeleton_display": "nearest Ag-derived temperature proxy as in prior map; not a measured kinetic temperature because skeleton atoms are fixed",
+  "invalid_atoms": "light gray; only existing atoms are rendered and no vacuum values are interpolated",
+  "summary_columns": {
+    "droplet_cluster_weighted_mean_internal_T_K": "arithmetic mean across qualifying detached droplet clusters",
+    "droplet_atom_weighted_mean_internal_T_K": "mean weighted by droplet Ag atom count",
+    "hottest_droplet_internal_T_K": "maximum rotation-corrected droplet-level temperature; the scalar internal T of that cluster"
+  },
+  "outputs": [
+    "Ag_sputter_temperature_cloud_full_30_100ps.png",
+    "Ag_sputter_temperature_cloud_full_30_100ps.pdf",
+    "Ag_sputter_temperature_cloud_full_30_100ps_600dpi.tif",
+    "Ag_sputter_temperature_cloud_near_surface_zoom_30_100ps.png",
+    "Ag_sputter_temperature_cloud_near_surface_zoom_30_100ps.pdf",
+    "Ag_sputter_temperature_cloud_near_surface_zoom_30_100ps_600dpi.tif",
+    "detached_droplet_temperature_summary.csv",
+    "detached_droplet_temperature_by_cluster.csv"
+  ]
+}
