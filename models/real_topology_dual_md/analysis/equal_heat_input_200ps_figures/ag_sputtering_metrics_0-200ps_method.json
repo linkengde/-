@@ -1,0 +1,30 @@
+{
+  "source": "OVITO Cluster Analysis on the measured LAMMPS snapshots; existing 0–150 ps metrics retained and 151–200 ps recomputed from cooling snapshots",
+  "duration_ps": 200,
+  "snapshot_spacing_ps": 1,
+  "conditions": "0–150 ps heating; 150–200 ps cooling with external heat source off and the 300 K Langevin bath enabled",
+  "atom_group": "LAMMPS particle type 4 (Ag)",
+  "initial_surface_z_definition": "maximum Ag z coordinate in atoms.data",
+  "cluster_cutoff_A": 4.0,
+  "ttm_detached_count": "cumulative detached Ag IDs from the latest valid heating/cooling checkpoint at or before each plotted time",
+  "metrics": {
+    "surface_above_z0_plus4_cluster_count": "4.0 Å OVITO connected components containing an Ag atom above z0+4 Å",
+    "fully_above_z0_ag_count": "Ag atom total in components whose minimum z is above the initial top Ag surface z0",
+    "ttm_detached_ag_count_checkpointed": "count of cumulative TTM-detached Ag IDs in the most recent checkpoint at or before the sample time",
+    "ag_max_z_A": "maximum Ag z coordinate in each snapshot",
+    "multiatom_detached_cluster_ag_count": "Ag atom total in fully-above-z0 components containing at least two atoms",
+    "largest_fully_detached_cluster_ag_count": "largest fully-above-z0 component size; 4.0 Å connectivity"
+  },
+  "models": {
+    "B": {
+      "initial_ag_count": 138762,
+      "initial_top_surface_z_A": 198.36499999999995,
+      "first_ttm_detachment_ps_from_log": 30.01
+    },
+    "M3_star": {
+      "initial_ag_count": 148780,
+      "initial_top_surface_z_A": 198.36499999999995,
+      "first_ttm_detachment_ps_from_log": 35.62
+    }
+  }
+}
