@@ -119,12 +119,13 @@ def main() -> None:
         path = SOURCE / filename
         raw_images.append((model_half(path, False), model_half(path, True)))
 
-    # The user identified these two cells as crossed in the previous sheet:
-    # the 30.19 ps Micro slot held the 40.56 ps Nano image, and vice versa.
+    # Correct the two crossed Nano/Micro pairs identified by the user.
     source_images = [
         (raw_images[0][0], raw_images[1][0]),
         (raw_images[0][1], raw_images[1][1]),
-        *raw_images[2:],
+        (raw_images[2][0], raw_images[3][0]),
+        (raw_images[2][1], raw_images[3][1]),
+        raw_images[4],
     ]
 
     source_images = [prepare_pair(pair) for pair in source_images]
