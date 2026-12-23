@@ -346,7 +346,7 @@ def make_colormap():
 
 
 def render_panel(model: str, time_ps: int, ids_sorted: np.ndarray, temp_sorted: np.ndarray,
-                 norm: Normalize, cmap, target: Path) -> None:
+                 norm: Normalize, cmap, target: Path, show_header: bool = True) -> None:
     source_path = MODELS[model] if time_ps == 0 else DATA_ROOT / model / f"frame_{time_ps * FRAME_STEPS_PER_PS:06d}.dump.gz"
     pipeline = import_file(str(source_path))
 
@@ -388,16 +388,19 @@ def render_panel(model: str, time_ps: int, ids_sorted: np.ndarray, temp_sorted: 
     viewport.render_image(filename=str(raw), size=PANEL_SIZE, background=(1.0, 1.0, 1.0), renderer=renderer)
     pipeline.remove_from_scene()
 
-    with Image.open(raw) as source:
-        source = source.convert("RGB")
-        header_h = 106
-        panel = Image.new("RGB", (source.width, source.height + header_h), "white")
-        panel.paste(source, (0, header_h))
-        draw = ImageDraw.Draw(panel)
-        font = ImageFont.truetype(BOLD_FONT, 54)
-        draw.text((40, 18), f"{MODEL_LABELS[model]}    {time_ps} ps", font=font, fill=(25, 35, 45))
-        panel.save(target, dpi=(600, 600), optimize=True)
-    raw.unlink(missing_ok=True)
+    if show_header:
+        with Image.open(raw) as source:
+            source = source.convert("RGB")
+            header_h = 106
+            panel = Image.new("RGB", (source.width, source.height + header_h), "white")
+            panel.paste(source, (0, header_h))
+            draw = ImageDraw.Draw(panel)
+            font = ImageFont.truetype(BOLD_FONT, 54)
+            draw.text((40, 18), f"{MODEL_LABELS[model]}    {time_ps} ps", font=font, fill=(25, 35, 45))
+            panel.save(target, dpi=(600, 600), optimize=True)
+        raw.unlink(missing_ok=True)
+    else:
+        raw.replace(target)
 
 
 def main() -> None:

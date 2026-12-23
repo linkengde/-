@@ -23,10 +23,12 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.cm import ScalarMappable
 from matplotlib.colors import Normalize
+from matplotlib.patches import Rectangle
 
 import plot_temperature_atomic_tl_3d_0_40ps as base
 
 base.MODEL_LABELS = {"B": "纳米", "M3_star": "微米"}
+base.PANEL_SIZE = (2200, 1800)
 
 
 TIMES_EARLY = (0, 5, 10, 15)
@@ -187,12 +189,13 @@ def main() -> None:
             for time_ps in selected_times:
                 ids, temperature = frames[(model, time_ps)]
                 target = panel_paths[(model, time_ps)]
-                base.render_panel(model, time_ps, ids, temperature, norm, cmap, target)
+                base.render_panel(model, time_ps, ids, temperature, norm, cmap, target, show_header=False)
                 print(f"rendered {model} {time_ps:02d} ps", flush=True)
 
     fig = plt.figure(figsize=(19.0, 16.0), facecolor="white")
     grid = fig.add_gridspec(4, 8)
-    row_axes = []
+    row_label_anchors = []
+    time_label_anchors = []
     for row_index, (model, times, row_label) in enumerate(ROWS):
         columns = (0, 2, 4, 6) if len(times) == 4 else (1, 3, 5)
         axes = []
@@ -201,20 +204,44 @@ def main() -> None:
             panel = plt.imread(panel_paths[(model, time_ps)])
             axis.imshow(panel)
             axis.set_axis_off()
+            axis.add_patch(
+                Rectangle(
+                    (0.0, 0.0), 1.0, 1.0,
+                    transform=axis.transAxes,
+                    fill=False,
+                    edgecolor="#e1e7ec",
+                    linewidth=1.0,
+                    zorder=10,
+                )
+            )
             axes.append(axis)
-        row_axes.append(axes)
-        label_axis = axes[0].get_position()
+            if row_index in (0, 2):
+                time_label_anchors.append((axis, time_ps))
+        row_label_anchors.append((axes[0], row_label))
+
+    fig.subplots_adjust(left=0.09, right=0.90, bottom=0.075, top=0.91, wspace=0.012, hspace=0.12)
+    for label_axis, row_label in row_label_anchors:
+        box = label_axis.get_position()
         fig.text(
             0.006,
-            label_axis.y0 + label_axis.height / 2.0,
+            box.y0 + box.height / 2.0,
             row_label,
             ha="left",
             va="center",
             fontproperties=base.f_bold(16),
             color="#176a9a",
         )
-
-    fig.subplots_adjust(left=0.09, right=0.90, bottom=0.075, top=0.91, wspace=0.012, hspace=0.025)
+    for time_axis, time_ps in time_label_anchors:
+        box = time_axis.get_position()
+        fig.text(
+            box.x0 + box.width / 2.0,
+            box.y1 + 0.003,
+            f"{time_ps} ps",
+            ha="center",
+            va="bottom",
+            fontproperties=base.f_bold(16),
+            color="#26323d",
+        )
     fig.suptitle(
         "Ag–Ti3SiC2 三维局部温度场演化（0–30 ps）",
         y=0.982,
@@ -224,7 +251,7 @@ def main() -> None:
     fig.text(
         0.5,
         0.949,
-        "0、5、10、15、20、25、30 ps · Ag 局部热运动温度 · 统一色标",
+        "Ag 局部热运动温度 · 统一色标",
         ha="center",
         va="center",
         fontproperties=base.f_regular(13),
