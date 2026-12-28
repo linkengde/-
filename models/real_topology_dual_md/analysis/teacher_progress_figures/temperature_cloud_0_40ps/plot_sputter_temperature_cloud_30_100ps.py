@@ -179,10 +179,6 @@ def render_panel(
         data.particles_.create_property("Color", data=colors)
         radius = np.full(len(ids), base.PARTICLE_RADIUS_A, dtype=np.float32)
         transparency = np.zeros(len(ids), dtype=np.float32)
-        # Sparse/invalid plume atoms remain visible in gray but no longer hide
-        # temperature-colored atoms behind them in the 2D projection.
-        radius[~finite] *= 0.45
-        transparency[~finite] = 0.55
         data.particles_.create_property("Radius", data=radius)
         data.particles_.create_property("Transparency", data=transparency)
         if data.cell is not None:

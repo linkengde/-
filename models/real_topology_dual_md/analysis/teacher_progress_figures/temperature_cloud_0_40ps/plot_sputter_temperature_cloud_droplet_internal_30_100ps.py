@@ -376,13 +376,17 @@ def main() -> None:
             "local_kinetic_factor_K_per_amu_A2_ps2": base.KINETIC_TO_K,
         },
         "fixed_skeleton_display": "nearest Ag-derived temperature proxy as in prior map; not a measured kinetic temperature because skeleton atoms are fixed",
-        "invalid_atoms": "light gray at 0.45× particle radius and 0.55 transparency to reduce projection occlusion; only existing atoms are rendered and no vacuum values are interpolated",
+        "invalid_atoms": "light gray at the same particle radius and fully opaque so all atoms remain visible; only existing atoms are rendered and no vacuum values are interpolated",
         "summary_columns": {
             "droplet_cluster_weighted_mean_internal_T_K": "arithmetic mean across qualifying detached droplet clusters",
             "droplet_atom_weighted_mean_internal_T_K": "mean weighted by droplet Ag atom count",
             "hottest_droplet_internal_T_K": "maximum rotation-corrected droplet-level temperature; the scalar internal T of that cluster",
         },
         "outputs": [p.name for p in (*full_outputs, *zoom_outputs)] + [summary_csv.name, cluster_csv.name],
+        "download_archives": {
+            "composites_and_data": "Ag_sputter_cloud_droplet_internal_30_100ps_download.zip",
+            "20_individual_panels": "Ag_sputter_cloud_droplet_panels_30_100ps_download.zip",
+        },
     }
     method_path = OUT_DIR / "detached_droplet_temperature_method.json"
     method_path.write_text(json.dumps(method, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -391,9 +395,11 @@ def main() -> None:
     with ZipFile(zip_path, "w", ZIP_DEFLATED, compresslevel=5) as archive:
         for path in (*full_outputs, *zoom_outputs, summary_csv, cluster_csv, method_path, Path(__file__)):
             archive.write(path, arcname=path.name)
+    panel_zip_path = OUT_DIR / "Ag_sputter_cloud_droplet_panels_30_100ps_download.zip"
+    with ZipFile(panel_zip_path, "w", ZIP_DEFLATED, compresslevel=5) as archive:
         for path in sorted(render.PANEL_DIR.rglob("*.png")):
             archive.write(path, arcname=f"panels/{path.parent.name}/{path.name}")
-    print(f"wrote corrected droplet temperature maps and tables in {OUT_DIR}", flush=True)
+    print(f"wrote corrected droplet temperature maps, tables and split downloads in {OUT_DIR}", flush=True)
 
 
 if __name__ == "__main__":
