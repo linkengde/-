@@ -235,10 +235,10 @@ def compose_version(
             )
             print(f"rendered {version}: {MODEL_LABELS[model]} frame {frame_ps} ps", flush=True)
 
-    fig = plt.figure(figsize=(17.5, 9.0), facecolor="white")
+    fig = plt.figure(figsize=(17.5, 8.2), facecolor="white")
     grid = fig.add_gridspec(
-        2, 5, left=0.065, right=0.90, bottom=0.045, top=0.91,
-        wspace=0.012, hspace=0.035,
+        2, 5, left=0.070, right=0.90, bottom=0.065, top=0.87,
+        wspace=0.025, hspace=0.12,
     )
     time_axes = []
     row_axes = []
@@ -248,7 +248,13 @@ def compose_version(
             axis = fig.add_subplot(grid[row, col])
             panel = plt.imread(panel_paths[(model, frame_ps)])
             axis.imshow(panel, interpolation="lanczos")
-            axis.set_axis_off()
+            axis.set_xticks([])
+            axis.set_yticks([])
+            axis.set_facecolor("white")
+            for spine in axis.spines.values():
+                spine.set_visible(True)
+                spine.set_color("#e8edf2")
+                spine.set_linewidth(0.75)
             if first_axis is None:
                 first_axis = axis
             if row == 0:
@@ -258,16 +264,10 @@ def compose_version(
     for axis, label, frame_ps in time_axes:
         box = axis.get_position()
         fig.text(
-            box.x0 + box.width / 2.0, box.y1 + 0.026, label,
+            box.x0 + box.width / 2.0, box.y1 + 0.016, label,
             ha="center", va="bottom",
-            fontproperties=FontProperties(fname=FONT_SERIF, size=10.5),
+            fontproperties=FontProperties(fname=FONT_CJK_BOLD, size=10.5),
             color="#202a34",
-        )
-        fig.text(
-            box.x0 + box.width / 2.0, box.y1 + 0.006, f"轨迹帧 {frame_ps} ps",
-            ha="center", va="bottom",
-            fontproperties=FontProperties(fname=FONT_CJK, size=6.8),
-            color="#596570",
         )
     for axis, label in row_axes:
         box = axis.get_position()
@@ -283,14 +283,14 @@ def compose_version(
     colorbar_axis = fig.add_axes((0.925, 0.18, 0.014, 0.64))
     colorbar = fig.colorbar(scalar, cax=colorbar_axis)
     colorbar.set_label(
-        "Lattice temperature (K)",
-        fontproperties=FontProperties(fname=FONT_SERIF, size=10),
+        "Ag局部晶格温度（K）",
+        fontproperties=FontProperties(fname=FONT_CJK, size=10),
         labelpad=8,
     )
     colorbar.set_ticks(np.linspace(COLOR_MIN_K, color_max, 6))
     colorbar.ax.tick_params(labelsize=8, length=2, pad=2)
     for tick_label in colorbar.ax.get_yticklabels():
-        tick_label.set_fontproperties(FontProperties(fname=FONT_SERIF, size=8))
+        tick_label.set_fontproperties(FontProperties(fname=FONT_CJK, size=8))
     colorbar.outline.set_visible(False)
 
     label = "full" if version == "full" else "near_surface_zoom"

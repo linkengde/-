@@ -336,6 +336,14 @@ def main() -> None:
     method = {
         "renderer": "OVITO OpenGLRenderer using Mesa Lavapipe software Vulkan driver; white background, no shadows or simulation box edges",
         "temperature_color_scale_K": [render.COLOR_MIN_K, color_max],
+        "figure_layout": {
+            "grid": "2 rows × 5 columns",
+            "row_order": ["纳米", "微米"],
+            "time_labels_above_columns": [label for label, _frame in TIMES],
+            "panel_borders": "thin light gray",
+            "colorbar_label": "Ag局部晶格温度（K）",
+            "in_figure_language": "Chinese; ps and K retained as units",
+        },
         "color_scale_upper_selection": {
             "basis": "fixed at the requested 10000 K for visual comparison; data-derived pooled p99.95 is recorded for reference",
             "pooled_p99_95_K": p9995,
