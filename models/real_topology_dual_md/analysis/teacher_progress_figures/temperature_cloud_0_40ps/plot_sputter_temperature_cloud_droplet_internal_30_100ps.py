@@ -374,7 +374,7 @@ def main() -> None:
             "local_kinetic_factor_K_per_amu_A2_ps2": base.KINETIC_TO_K,
         },
         "fixed_skeleton_display": "nearest Ag-derived temperature proxy as in prior map; not a measured kinetic temperature because skeleton atoms are fixed",
-        "invalid_atoms": "light gray; only existing atoms are rendered and no vacuum values are interpolated",
+        "invalid_atoms": "light gray at 0.45× particle radius and 0.55 transparency to reduce projection occlusion; only existing atoms are rendered and no vacuum values are interpolated",
         "summary_columns": {
             "droplet_cluster_weighted_mean_internal_T_K": "arithmetic mean across qualifying detached droplet clusters",
             "droplet_atom_weighted_mean_internal_T_K": "mean weighted by droplet Ag atom count",
