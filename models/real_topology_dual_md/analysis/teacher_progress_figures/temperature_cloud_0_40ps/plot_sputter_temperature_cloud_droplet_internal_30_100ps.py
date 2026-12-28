@@ -343,6 +343,8 @@ def main() -> None:
             "panel_borders": "thin light gray",
             "colorbar_label": "Ag局部晶格温度（K）",
             "in_figure_language": "Chinese; ps and K retained as units",
+            "canvas_size_in": list(render.FIGURE_SIZE),
+            "panel_render_size_px": list(render.PANEL_SIZE),
         },
         "color_scale_upper_selection": {
             "basis": "fixed at the requested 10000 K for visual comparison; data-derived pooled p99.95 is recorded for reference",

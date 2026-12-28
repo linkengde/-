@@ -49,7 +49,8 @@ TIMES = (
 )
 MODELS = ("B", "M3_star")
 MODEL_LABELS = {"B": "纳米", "M3_star": "微米"}
-PANEL_SIZE = (1800, 2200)
+PANEL_SIZE = (2200, 2700)
+FIGURE_SIZE = (22.0, 10.4)
 VEC = np.asarray((0.52, -0.71, 0.48), dtype=float)
 VEC /= np.linalg.norm(VEC)
 INVALID_COLOR = np.asarray((0.78, 0.80, 0.82), dtype=float)
@@ -239,7 +240,7 @@ def compose_version(
             )
             print(f"rendered {version}: {MODEL_LABELS[model]} frame {frame_ps} ps", flush=True)
 
-    fig = plt.figure(figsize=(17.5, 8.2), facecolor="white")
+    fig = plt.figure(figsize=FIGURE_SIZE, facecolor="white")
     grid = fig.add_gridspec(
         2, 5, left=0.070, right=0.90, bottom=0.065, top=0.87,
         wspace=0.025, hspace=0.12,
@@ -270,7 +271,7 @@ def compose_version(
         fig.text(
             box.x0 + box.width / 2.0, box.y1 + 0.016, label,
             ha="center", va="bottom",
-            fontproperties=FontProperties(fname=FONT_CJK_BOLD, size=10.5),
+            fontproperties=FontProperties(fname=FONT_CJK_BOLD, size=12.5),
             color="#202a34",
         )
     for axis, label in row_axes:
@@ -278,7 +279,7 @@ def compose_version(
         fig.text(
             0.013, box.y0 + box.height / 2.0, label,
             ha="left", va="center",
-            fontproperties=FontProperties(fname=FONT_CJK_BOLD, size=12),
+            fontproperties=FontProperties(fname=FONT_CJK_BOLD, size=14),
             color="#176a9a",
         )
 
@@ -288,13 +289,13 @@ def compose_version(
     colorbar = fig.colorbar(scalar, cax=colorbar_axis)
     colorbar.set_label(
         "Ag局部晶格温度（K）",
-        fontproperties=FontProperties(fname=FONT_CJK, size=10),
+        fontproperties=FontProperties(fname=FONT_CJK, size=11),
         labelpad=8,
     )
     colorbar.set_ticks(np.linspace(COLOR_MIN_K, color_max, 6))
-    colorbar.ax.tick_params(labelsize=8, length=2, pad=2)
+    colorbar.ax.tick_params(labelsize=9, length=2, pad=2)
     for tick_label in colorbar.ax.get_yticklabels():
-        tick_label.set_fontproperties(FontProperties(fname=FONT_CJK, size=8))
+        tick_label.set_fontproperties(FontProperties(fname=FONT_CJK, size=9))
     colorbar.outline.set_visible(False)
 
     label = "full" if version == "full" else "near_surface_zoom"
