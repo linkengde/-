@@ -345,6 +345,10 @@ def main() -> None:
             "in_figure_language": "Chinese; ps and K retained as units",
             "canvas_size_in": list(render.FIGURE_SIZE),
             "panel_render_size_px": list(render.PANEL_SIZE),
+            "time_label_font_pt": 16,
+            "row_label_font_pt": 18,
+            "colorbar_label_font_pt": 15,
+            "colorbar_tick_font_pt": 12,
         },
         "color_scale_upper_selection": {
             "basis": "fixed at the requested 10000 K for visual comparison; data-derived pooled p99.95 is recorded for reference",

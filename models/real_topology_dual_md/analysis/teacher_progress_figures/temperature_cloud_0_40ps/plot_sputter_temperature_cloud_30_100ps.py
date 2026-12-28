@@ -267,7 +267,7 @@ def compose_version(
         fig.text(
             box.x0 + box.width / 2.0, box.y1 + 0.016, label,
             ha="center", va="bottom",
-            fontproperties=FontProperties(fname=FONT_CJK_BOLD, size=12.5),
+            fontproperties=FontProperties(fname=FONT_CJK_BOLD, size=16),
             color="#202a34",
         )
     for axis, label in row_axes:
@@ -275,23 +275,24 @@ def compose_version(
         fig.text(
             0.013, box.y0 + box.height / 2.0, label,
             ha="left", va="center",
-            fontproperties=FontProperties(fname=FONT_CJK_BOLD, size=14),
+            fontproperties=FontProperties(fname=FONT_CJK_BOLD, size=18),
             color="#176a9a",
         )
 
     scalar = ScalarMappable(norm=norm, cmap=cmap)
     scalar.set_array([])
-    colorbar_axis = fig.add_axes((0.925, 0.18, 0.014, 0.64))
+    colorbar_axis = fig.add_axes((0.922, 0.18, 0.020, 0.64))
     colorbar = fig.colorbar(scalar, cax=colorbar_axis)
     colorbar.set_label(
         "Ag局部晶格温度（K）",
-        fontproperties=FontProperties(fname=FONT_CJK, size=11),
+        fontproperties=FontProperties(fname=FONT_CJK_BOLD, size=15),
         labelpad=8,
     )
-    colorbar.set_ticks(np.linspace(COLOR_MIN_K, color_max, 6))
-    colorbar.ax.tick_params(labelsize=9, length=2, pad=2)
+    ticks = [300.0, 2000.0, 4000.0, 6000.0, 8000.0, color_max]
+    colorbar.set_ticks([tick for tick in ticks if COLOR_MIN_K <= tick <= color_max])
+    colorbar.ax.tick_params(labelsize=12, length=3, pad=3)
     for tick_label in colorbar.ax.get_yticklabels():
-        tick_label.set_fontproperties(FontProperties(fname=FONT_CJK, size=9))
+        tick_label.set_fontproperties(FontProperties(fname=FONT_CJK_BOLD, size=12))
     colorbar.outline.set_visible(False)
 
     label = "full" if version == "full" else "near_surface_zoom"
