@@ -1,8 +1,8 @@
 # B / M3* 3D atom model previews
 
-Rendered directly by OVITO 3.18.1's `TachyonRenderer` using the full `atoms.data` files. OVITO's Python API sets the Ti/Si/C skeleton to black and Ag to light blue, hides the simulation-cell outline, and frames the particles in an orthographic 3D view.
+Rendered directly by OVITO 3.18.1's `TachyonRenderer` from the complete `atoms.data` files. The Ti/Si/C skeleton is black and Ag is light blue. Both use an orthographic corner view with the 200 Å material region framed and the simulation-cell outline hidden. Camera azimuth is set separately for each model to match its supplied reference view.
 
 - `B_3d_preview.png` — B model, 494,430 atoms
 - `M3star_3d_preview.png` — M3* model, 530,230 atoms
 
-The render uses the atoms' 200 Å material region; the larger simulation-cell vacuum is outside the particle bounds. To rotate the complete models interactively, open the corresponding `atoms.data` file in OVITO.
+Open the corresponding `atoms.data` in OVITO to rotate and inspect every atom interactively.
